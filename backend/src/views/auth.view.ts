@@ -19,6 +19,23 @@ export function renderMeResponse(user: SessionUser | undefined) {
   return { user: user ? renderSessionUser(user) : null }
 }
 
+export function renderCheckEmailResponse(
+  meta: { authProvider: 'guest' | 'google' | 'email'; hasPassword: boolean } | null,
+) {
+  if (!meta) {
+    return {
+      exists: false,
+      authProvider: null,
+      hasPassword: false,
+    }
+  }
+  return {
+    exists: true,
+    authProvider: meta.authProvider,
+    hasPassword: meta.hasPassword,
+  }
+}
+
 export function renderAuthResponse(
   user: UserRecord | SessionUser,
   token: string,

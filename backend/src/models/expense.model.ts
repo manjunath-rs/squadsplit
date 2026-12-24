@@ -124,10 +124,76 @@ export async function createExpenseWithPayersAndSplits(
       )
       .returning()
 
+    // Automatically move outing status from 'planning' to 'active' when first expense is logged
+    // (guarded so logging a late bill during 'settling' never reverts status backward)
     await tx
       .update(schema.outings)
       .set({ status: 'active' })
-      .where(eq(schema.outings.id, outingId))
+      .where(and(eq(schema.outings.id, outingId), eq(schema.outings.status, 'planning')))
+
+    return {
+      ...exp!,
+      payers: insertedPayers,
+      splits: insertedSplits,
+    }
+  })
+}
+
+export async function updateExpenseWithPayersAndSplits(
+  outingId: string,
+  expenseId: string,
+  existingExpenseDate: Date,
+  body: CreateExpenseInput,
+): Promise<ExpenseWithDetails> {
+  return db.transaction(async (tx) => {
+    const [exp] = await tx
+      .update(schema.expenses)
+      .set({
+        title: body.title,
+        category: body.category,
+        totalAmount: body.totalAmount,
+        splitType: body.splitType,
+        receiptUrl: body.receiptUrl || null,
+        notes: body.notes || null,
+        expenseDate: body.expenseDate ? new Date(body.expenseDate) : existingExpenseDate,
+      })
+      .where(and(eq(schema.expenses.id, expenseId), eq(schema.expenses.outingId, outingId)))
+      .returning()
+
+    await tx
+      .delete(schema.expensePayers)
+      .where(eq(schema.expensePayers.expenseId, expenseId))
+
+    await tx
+      .delete(schema.expenseSplits)
+      .where(eq(schema.expenseSplits.expenseId, expenseId))
+
+    const insertedPayers = await tx
+      .insert(schema.expensePayers)
+      .values(
+        body.payers.map((p) => ({
+          id: `pay_${nanoid(10)}`,
+          expenseId,
+          memberId: p.memberId,
+          amountPaid: p.amountPaid,
+        })),
+      )
+      .returning()
+
+    const insertedSplits = await tx
+      .insert(schema.expenseSplits)
+      .values(
+        body.splits
+          .filter((s) => s.amountOwed > 0)
+          .map((s) => ({
+            id: `spl_${nanoid(10)}`,
+            expenseId,
+            memberId: s.memberId,
+            amountOwed: s.amountOwed,
+            splitValue: s.splitValue ?? null,
+          })),
+      )
+      .returning()
 
     return {
       ...exp!,

@@ -37,11 +37,18 @@ afterAll(async () => {
 })
 
 describe('Express 5 core endpoints (no DB required)', () => {
-  it('GET /api/health returns 200 ok', async () => {
+  it('GET /api/health reports database connectivity status', async () => {
     const res = await request(app).get('/api/health')
-    expect(res.status).toBe(200)
-    expect(res.body.status).toBe('ok')
     expect(res.body.service).toBe('squadsplit-backend')
+    if (dbAvailable) {
+      expect(res.status).toBe(200)
+      expect(res.body.status).toBe('ok')
+      expect(res.body.database).toBe('connected')
+    } else {
+      expect(res.status).toBe(503)
+      expect(res.body.status).toBe('error')
+      expect(res.body.database).toBe('disconnected')
+    }
   })
 
   it('returns 404 JSON on unknown route', async () => {
@@ -55,20 +62,28 @@ describe('Express 5 core endpoints (no DB required)', () => {
     expect(res.status).toBe(400)
     expect(res.body.statusCode).toBe(400)
     expect(res.body.issues).toBeDefined()
+
+    const emailAsNameRes = await request(app)
+      .post('/api/auth/guest')
+      .send({ name: 'test@example.com' })
+    expect(emailAsNameRes.status).toBe(400)
   })
 
-  it('returns 401 when creating an outing without authentication', async () => {
+  it('returns 401 when creating an outing or viewing account without authentication', async () => {
     const res = await request(app).post('/api/outings').send({
       title: 'Unauthorized Trip',
       category: 'trip',
     })
     expect(res.status).toBe(401)
     expect(res.body.statusCode).toBe(401)
+
+    const accountRes = await request(app).get('/api/account/me')
+    expect(accountRes.status).toBe(401)
   })
 })
 
 describe('End-to-end PostgreSQL API flows', () => {
-  it('supports guest auth (cookie + bearer), upgrade to email, outing flow, join claim, polls, expenses, balances, settlements, and logout', async () => {
+  it('supports guest auth (cookie + bearer), upgrade to email, account profile/password, check-email, outing flow, join claim, polls, expense edit, notifications, balances, settlements, and logout', async () => {
     if (!dbAvailable) {
       console.warn('Skipping DB integration test: PostgreSQL is not reachable.')
       return
@@ -103,6 +118,12 @@ describe('End-to-end PostgreSQL API flows', () => {
 
     // 3. In-place Guest -> Email upgrade preserves users.id immediately!
     const uniqueEmail = `org_${Date.now()}@example.com`
+    const checkBeforeRes = await request(app)
+      .post('/api/auth/check-email')
+      .send({ email: uniqueEmail })
+    expect(checkBeforeRes.status).toBe(200)
+    expect(checkBeforeRes.body.exists).toBe(false)
+
     const upgradeRes = await request(app)
       .post('/api/auth/register')
       .set('Authorization', `Bearer ${organizerToken}`)
@@ -116,11 +137,40 @@ describe('End-to-end PostgreSQL API flows', () => {
     expect(upgradeRes.body.user.id).toBe(organizerUserId)
     expect(upgradeRes.body.user.authProvider).toBe('email')
 
-    // Existing token now resolves immediately to authProvider: 'email'
-    const meAfterUpgrade = await request(app)
-      .get('/api/auth/me')
+    const checkAfterRes = await request(app)
+      .post('/api/auth/check-email')
+      .send({ email: uniqueEmail.toUpperCase() })
+    expect(checkAfterRes.status).toBe(200)
+    expect(checkAfterRes.body).toEqual({
+      exists: true,
+      authProvider: 'email',
+      hasPassword: true,
+    })
+
+    // Account profile & password endpoints
+    const accountMeRes = await request(app)
+      .get('/api/account/me')
       .set('Authorization', `Bearer ${organizerToken}`)
-    expect(meAfterUpgrade.body.user.authProvider).toBe('email')
+    expect(accountMeRes.status).toBe(200)
+    expect(accountMeRes.body.user.hasPassword).toBe(true)
+
+    const updateProfileRes = await request(app)
+      .patch('/api/account/profile')
+      .set('Authorization', `Bearer ${organizerToken}`)
+      .send({ name: 'Test Organizer', phone: '9876543210' })
+    expect(updateProfileRes.status).toBe(200)
+    expect(updateProfileRes.body.user.phone).toBe('9876543210')
+
+    const changePwdRes = await request(app)
+      .post('/api/account/password')
+      .set('Authorization', `Bearer ${organizerToken}`)
+      .send({
+        currentPassword: 'password123',
+        newPassword: 'newpassword123',
+        confirmPassword: 'newpassword123',
+      })
+    expect(changePwdRes.status).toBe(200)
+    expect(changePwdRes.body.updated).toBe(true)
 
     // 4. Create an outing with a placeholder member ("Rahul") + RSVP poll
     const outingRes = await request(app)
@@ -143,6 +193,13 @@ describe('End-to-end PostgreSQL API flows', () => {
     expect(previewRes.status).toBe(200)
     expect(previewRes.body.unclaimedMembers).toHaveLength(1)
     const rahulPlaceholderId = previewRes.body.unclaimedMembers[0].id as string
+
+    // 5b. Unauthenticated join with registered organizer's name triggers 409 conflict
+    const conflictRes = await request(app)
+      .post(`/api/join/${outing.inviteCode}`)
+      .send({ guestName: 'Test Organizer' })
+    expect(conflictRes.status).toBe(409)
+    expect(conflictRes.body.data?.requiresSignIn).toBe(true)
 
     // 6. Friend opens invite link and claims Rahul's slot (auto-creates Quick Guest + returns token)
     const joinRes = await request(app)
@@ -191,6 +248,39 @@ describe('End-to-end PostgreSQL API flows', () => {
         ],
       })
     expect(expenseRes.status).toBe(201)
+    const expenseId = expenseRes.body.expense.id as string
+
+    // 9b. Edit expense via PATCH /api/outings/:id/expenses/:expenseId
+    const editExpenseRes = await request(app)
+      .patch(`/api/outings/${outing.id}/expenses/${expenseId}`)
+      .set('Authorization', `Bearer ${organizerToken}`)
+      .send({
+        title: 'Beach Shack Dinner (Updated)',
+        category: 'food',
+        totalAmount: 100000,
+        splitType: 'equal',
+        payers: [{ memberId: organizerMemberId, amountPaid: 100000 }],
+        splits: [
+          { memberId: organizerMemberId, amountOwed: 50000 },
+          { memberId: rahulPlaceholderId, amountOwed: 50000 },
+        ],
+      })
+    expect(editExpenseRes.status).toBe(200)
+    expect(editExpenseRes.body.expense.title).toBe('Beach Shack Dinner (Updated)')
+
+    // 9c. Rahul received an in-app notification for the expense and can mark all read
+    const notifRes = await request(app)
+      .get('/api/notifications')
+      .set('Authorization', `Bearer ${rahulToken}`)
+    expect(notifRes.status).toBe(200)
+    expect(notifRes.body.unreadCount).toBeGreaterThanOrEqual(1)
+
+    const markReadRes = await request(app)
+      .patch('/api/notifications/read')
+      .set('Authorization', `Bearer ${rahulToken}`)
+      .send({ markAll: true })
+    expect(markReadRes.status).toBe(200)
+    expect(markReadRes.body.markedAll).toBe(true)
 
     // 10. Balances show Rahul owes Organizer ₹500 (50000 paise)
     const balancesRes = await request(app)
@@ -231,7 +321,11 @@ describe('End-to-end PostgreSQL API flows', () => {
       .get('/api/friends?toggleStar=rahul')
       .set('Authorization', `Bearer ${organizerToken}`)
     expect(friendsRes.status).toBe(200)
-    expect(friendsRes.body.friends.some((f: { key: string; isStarred: boolean }) => f.key === 'rahul' && f.isStarred)).toBe(true)
+    expect(
+      friendsRes.body.friends.some(
+        (f: { key: string; isStarred: boolean }) => f.key === 'rahul' && f.isStarred,
+      ),
+    ).toBe(true)
 
     // 13. Logout revokes session token immediately
     const logoutRes = await request(app)

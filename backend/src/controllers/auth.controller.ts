@@ -2,14 +2,17 @@ import type { Request, Response } from 'express'
 import * as arctic from 'arctic'
 import { nanoid } from 'nanoid'
 import { env } from '../config/env.js'
+import { ensureSchemaExtensions } from '../db/index.js'
 import { UserModel } from '../models/index.js'
 import { AuthView } from '../views/index.js'
 import type {
+  CheckEmailInput,
   EmailLoginInput,
   EmailRegisterInput,
   GuestAuthInput,
 } from '../schemas/auth.js'
 import { createHttpError } from '../utils/errors.js'
+import { mergeGuestIntoRegisteredUser } from '../utils/mergeGuest.js'
 import { hashPassword, verifyPassword } from '../utils/password.js'
 import {
   createSession,
@@ -31,8 +34,20 @@ function getGoogleOAuthClient(): arctic.Google {
   )
 }
 
+function isUniqueConstraintError(err: unknown): boolean {
+  if (typeof err !== 'object' || err === null) return false
+  const e = err as { code?: string; cause?: { code?: string } }
+  return e.code === '23505' || e.cause?.code === '23505'
+}
+
 export function getMe(req: Request, res: Response): void {
   res.json(AuthView.renderMeResponse(req.user))
+}
+
+export async function checkEmail(req: Request, res: Response): Promise<void> {
+  const body = req.body as CheckEmailInput
+  const existing = await UserModel.findRegisteredUserMetaByEmail(body.email)
+  res.json(AuthView.renderCheckEmailResponse(existing))
 }
 
 export async function guestSignIn(req: Request, res: Response): Promise<void> {
@@ -64,8 +79,9 @@ export async function guestSignIn(req: Request, res: Response): Promise<void> {
 }
 
 export async function register(req: Request, res: Response): Promise<void> {
+  await ensureSchemaExtensions()
   const body = req.body as EmailRegisterInput
-  const normalizedEmail = body.email.toLowerCase()
+  const normalizedEmail = body.email.trim().toLowerCase()
 
   const existingByEmail = await UserModel.findUserByEmail(normalizedEmail)
   if (existingByEmail) {
@@ -77,43 +93,53 @@ export async function register(req: Request, res: Response): Promise<void> {
 
   const passwordHash = await hashPassword(body.password)
 
-  if (req.user?.id && req.user.authProvider === 'guest') {
-    const upgradedUser = await UserModel.updateUserById(req.user.id, {
+  try {
+    if (req.user?.id && req.user.authProvider === 'guest') {
+      const upgradedUser = await UserModel.updateUserById(req.user.id, {
+        name: body.name,
+        email: normalizedEmail,
+        passwordHash,
+        phone: body.phone || req.user.phone || null,
+        authProvider: 'email',
+      })
+
+      if (upgradedUser) {
+        const existingToken = extractRawToken(req)
+        const token = existingToken || (await createSession(upgradedUser.id, res))
+        res.json(
+          AuthView.renderAuthResponse(upgradedUser, token, { upgradedFromGuest: true }),
+        )
+        return
+      }
+    }
+
+    const newUser = await UserModel.createUser({
+      id: `usr_${nanoid(12)}`,
       name: body.name,
       email: normalizedEmail,
       passwordHash,
-      phone: body.phone || req.user.phone || null,
+      phone: body.phone || null,
       authProvider: 'email',
     })
 
-    if (upgradedUser) {
-      const existingToken = extractRawToken(req)
-      const token = existingToken || (await createSession(upgradedUser.id, res))
-      res.json(
-        AuthView.renderAuthResponse(upgradedUser, token, { upgradedFromGuest: true }),
+    const token = await createSession(newUser.id, res)
+    res
+      .status(201)
+      .json(AuthView.renderAuthResponse(newUser, token, { upgradedFromGuest: false }))
+  } catch (err) {
+    if (isUniqueConstraintError(err)) {
+      throw createHttpError(
+        409,
+        'An account with this email already exists. Please sign in instead.',
       )
-      return
     }
+    throw err
   }
-
-  const newUser = await UserModel.createUser({
-    id: `usr_${nanoid(12)}`,
-    name: body.name,
-    email: normalizedEmail,
-    passwordHash,
-    phone: body.phone || null,
-    authProvider: 'email',
-  })
-
-  const token = await createSession(newUser.id, res)
-  res
-    .status(201)
-    .json(AuthView.renderAuthResponse(newUser, token, { upgradedFromGuest: false }))
 }
 
 export async function login(req: Request, res: Response): Promise<void> {
   const body = req.body as EmailLoginInput
-  const normalizedEmail = body.email.toLowerCase()
+  const normalizedEmail = body.email.trim().toLowerCase()
 
   const user = await UserModel.findUserByEmail(normalizedEmail)
   if (!user || !user.passwordHash) {
@@ -125,8 +151,9 @@ export async function login(req: Request, res: Response): Promise<void> {
     throw createHttpError(401, 'Invalid email or password.')
   }
 
+  // Safely merge temporary guest outings/memberships/starred friends into the existing account
   if (req.user?.id && req.user.authProvider === 'guest' && req.user.id !== user.id) {
-    await UserModel.reassignGuestOwnership(req.user.id, user.id)
+    await mergeGuestIntoRegisteredUser(req.user.id, user.id)
     await destroySession(req, res)
   }
 
@@ -163,6 +190,7 @@ export function googleAuthStart(_req: Request, res: Response): void {
 }
 
 export async function googleAuthCallback(req: Request, res: Response): Promise<void> {
+  await ensureSchemaExtensions()
   const code = typeof req.query.code === 'string' ? req.query.code : ''
   const state = typeof req.query.state === 'string' ? req.query.state : ''
   const storedState =
@@ -191,10 +219,22 @@ export async function googleAuthCallback(req: Request, res: Response): Promise<v
       picture?: string
     }
 
-    const email = claims.email?.toLowerCase()
+    const email = claims.email?.trim().toLowerCase()
 
+    // 1. Case-insensitive lookup for an existing user with this Google email
     let existingUser = email ? await UserModel.findUserByEmail(email) : undefined
 
+    // Merge guest outings cleanly if an existing user signs in via Google while holding a guest session
+    if (
+      existingUser &&
+      req.user?.id &&
+      req.user.authProvider === 'guest' &&
+      req.user.id !== existingUser.id
+    ) {
+      await mergeGuestIntoRegisteredUser(req.user.id, existingUser.id)
+    }
+
+    // 2. If currently a Quick Guest and email is not taken, upgrade Guest in-place
     if (!existingUser && req.user?.id && req.user.authProvider === 'guest') {
       existingUser = await UserModel.updateUserById(req.user.id, {
         name: claims.name || req.user.name,
@@ -204,6 +244,7 @@ export async function googleAuthCallback(req: Request, res: Response): Promise<v
       })
     }
 
+    // 3. Otherwise create a new Google-authenticated user
     if (!existingUser) {
       existingUser = await UserModel.createUser({
         id: `usr_${nanoid(12)}`,

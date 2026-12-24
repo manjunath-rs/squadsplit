@@ -37,11 +37,15 @@ function getDatabaseUrl(): string {
   return 'postgresql://postgres:adminuser@localhost:5432/outing_split'
 }
 
+const dbUrl = getDatabaseUrl()
+const isLocal = dbUrl.includes('localhost') || dbUrl.includes('127.0.0.1')
+
 export default defineConfig({
   schema: './src/db/schema.ts',
   out: './drizzle',
   dialect: 'postgresql',
   dbCredentials: {
-    url: getDatabaseUrl(),
+    url: dbUrl,
+    ...(isLocal ? {} : { ssl: { rejectUnauthorized: false } }),
   },
 })

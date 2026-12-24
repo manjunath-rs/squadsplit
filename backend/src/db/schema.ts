@@ -195,7 +195,23 @@ export const starredFriends = pgTable(
   (table) => [uniqueIndex('unique_user_starred_friend').on(table.userId, table.friendKey)],
 )
 
-// 12. User Sessions (Dual-Transport Opaque DB Sessions for Cookie + Bearer Auth)
+// 12. In-App Notifications (Invites, RSVP Updates, Expenses, Settlements)
+export const notifications = pgTable('notifications', {
+  id: text('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  actorUserId: text('actor_user_id').references(() => users.id, { onDelete: 'set null' }),
+  outingId: text('outing_id').references(() => outings.id, { onDelete: 'cascade' }),
+  type: text('type').notNull(), // 'outing_invite' | 'rsvp_updated' | 'expense_added' | 'settling_started' | 'settlement_requested' | 'settlement_updated'
+  title: text('title').notNull(),
+  body: text('body').notNull(),
+  actionUrl: text('action_url').notNull(),
+  isRead: boolean('is_read').notNull().default(false),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
+// 13. User Sessions (Dual-Transport Opaque DB Sessions for Cookie + Bearer Auth)
 export const userSessions = pgTable('user_sessions', {
   id: text('id').primaryKey(), // `ses_${nanoid(16)}`
   userId: text('user_id')

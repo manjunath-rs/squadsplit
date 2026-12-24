@@ -11,6 +11,7 @@ import {
   requireOutingOrganizer,
 } from '../middleware/auth.js'
 import { createHttpError } from '../utils/errors.js'
+import { createNotifications } from '../utils/notifications.js'
 
 export async function listOutings(req: Request, res: Response): Promise<void> {
   await ensureSchemaExtensions()
@@ -28,7 +29,24 @@ export async function createOuting(req: Request, res: Response): Promise<void> {
   const user = requireAuthUser(req)
   const body = req.body as CreateOutingInput
 
-  const createdOuting = await OutingModel.createOutingWithDefaults(user, body)
+  const { outing: createdOuting, linkedMembers } =
+    await OutingModel.createOutingWithDefaults(user, body)
+
+  // Notify auto-linked registered friends in-app
+  if (linkedMembers.length > 0) {
+    await createNotifications(
+      linkedMembers.map((m) => ({
+        userId: m.userId,
+        actorUserId: user.id,
+        outingId: createdOuting.id,
+        type: 'outing_invite' as const,
+        title: `Invited to ${createdOuting.title}`,
+        body: `${user.name} added you to "${createdOuting.title}". Tap to RSVP and join the plan.`,
+        actionUrl: `/outings/${createdOuting.id}`,
+      })),
+    )
+  }
+
   res.status(201).json(OutingView.renderOuting(createdOuting))
 }
 
@@ -47,19 +65,27 @@ export async function getOutingById(req: Request, res: Response): Promise<void> 
   if (!myMember) {
     throw createHttpError(403, 'You have not joined this outing yet.')
   }
+  if (myMember.joinStatus === 'rejected') {
+    throw createHttpError(403, 'You no longer have access to this outing.')
+  }
 
-  const [polls, totalSpent] = await Promise.all([
+  const [polls, spentSummary] = await Promise.all([
     PollModel.listEnrichedPollsByOuting(outingId),
-    OutingModel.getOutingTotalSpent(outingId),
+    OutingModel.getOutingSpentSummary(outingId),
   ])
+
+  const resolvedOuting = await OutingModel.autoMoveOutingToSettlingIfDue(
+    outing,
+    spentSummary.expenseCount,
+  )
 
   res.json(
     OutingView.renderOutingHub({
-      outing,
+      outing: resolvedOuting,
       members,
       myMember,
       polls,
-      totalSpent,
+      totalSpent: spentSummary.totalSpent,
     }),
   )
 }
@@ -143,7 +169,8 @@ export async function updateOuting(req: Request, res: Response): Promise<void> {
     return
   }
 
-  const { outing: existingOuting } = await requireOutingOrganizer(req, outingId)
+  const { user, member: organizerMember, outing: existingOuting } =
+    await requireOutingOrganizer(req, outingId)
 
   const statusOrder: Record<'planning' | 'active' | 'settling' | 'completed', number> = {
     planning: 0,
@@ -184,12 +211,46 @@ export async function updateOuting(req: Request, res: Response): Promise<void> {
   }
 
   const updated = await OutingModel.updateOutingById(outingId, updateData)
+
+  // Notify linked squad members when organizer manually starts Settling Up
+  if (updated && existingOuting.status !== 'settling' && updated.status === 'settling') {
+    const members = await MemberModel.listMembersByOuting(outingId)
+    const settlingNotifications = members
+      .filter((m) => m.joinStatus !== 'rejected' && m.userId && m.userId !== user.id)
+      .map((m) => ({
+        userId: m.userId!,
+        actorUserId: user.id,
+        outingId,
+        type: 'settling_started' as const,
+        title: `Time to settle up for ${updated.title}`,
+        body: `${organizerMember.displayName} moved "${updated.title}" to Settling Up. Tap to view your balance.`,
+        actionUrl: `/outings/${outingId}?tab=balances`,
+      }))
+
+    await createNotifications(settlingNotifications)
+  }
+
   res.json(OutingView.renderOuting(updated))
 }
 
 export async function deleteOuting(req: Request, res: Response): Promise<void> {
   const outingId = String(req.params.id)
-  await requireOutingMember(req, outingId)
+  const { outing } = await requireOutingOrganizer(req, outingId)
+
+  if (outing.status === 'settling' || outing.status === 'completed') {
+    throw createHttpError(
+      403,
+      'Outing deletion is disabled during Settling Up and after Completion.',
+    )
+  }
+
+  if (outing.status !== 'planning') {
+    throw createHttpError(
+      403,
+      'Active outings require squad confirmation to delete. Use the delete request flow instead.',
+    )
+  }
+
   await OutingModel.deleteOutingCascade(outingId)
   res.json(OutingView.renderOutingDeleted(outingId))
 }

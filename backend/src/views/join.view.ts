@@ -67,7 +67,14 @@ export function renderInvitePreview(params: {
       rsvpStatus: m.rsvpStatus,
     })),
     unclaimedMembers,
-    existingMyMember,
+    existingMyMember: existingMyMember
+      ? {
+          id: existingMyMember.id,
+          displayName: existingMyMember.displayName,
+          joinStatus: existingMyMember.joinStatus,
+          rsvpStatus: existingMyMember.rsvpStatus,
+        }
+      : null,
   }
 }
 

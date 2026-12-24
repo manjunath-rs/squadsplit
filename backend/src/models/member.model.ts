@@ -65,12 +65,12 @@ export async function updateMemberById(
 
 /**
  * Transitions an outing from `'planning'` to `'active'` once there are no unclaimed
- * placeholders, no pending approval requests, and at least one joined non-organizer friend.
+ * placeholders, no pending approval requests, no pending RSVPs from joined friends,
+ * and at least one joined non-organizer friend who hasn't declined.
  */
 export async function maybeAutoActivateOuting(
   outingId: string,
   currentStatus: 'planning' | 'active' | 'settling' | 'completed',
-  requireRsvpNotDeclined = false,
 ): Promise<'planning' | 'active' | 'settling' | 'completed'> {
   if (currentStatus !== 'planning') {
     return currentStatus
@@ -80,14 +80,19 @@ export async function maybeAutoActivateOuting(
   const activePool = latestMembers.filter((m) => m.joinStatus !== 'rejected')
   const pendingCount = activePool.filter((m) => m.joinStatus === 'pending_approval').length
   const unclaimedCount = activePool.filter((m) => m.joinStatus === 'unclaimed').length
+  const pendingRsvpCount = activePool.filter(
+    (m) => m.role !== 'organizer' && m.joinStatus === 'joined' && m.rsvpStatus === 'pending',
+  ).length
   const approvedFriendsCount = activePool.filter(
-    (m) =>
-      m.role !== 'organizer' &&
-      m.joinStatus === 'joined' &&
-      (!requireRsvpNotDeclined || m.rsvpStatus !== 'not_going'),
+    (m) => m.role !== 'organizer' && m.joinStatus === 'joined' && m.rsvpStatus !== 'not_going',
   ).length
 
-  if (pendingCount === 0 && unclaimedCount === 0 && approvedFriendsCount >= 1) {
+  if (
+    pendingCount === 0 &&
+    unclaimedCount === 0 &&
+    pendingRsvpCount === 0 &&
+    approvedFriendsCount >= 1
+  ) {
     const [updatedOuting] = await db
       .update(schema.outings)
       .set({ status: 'active' })

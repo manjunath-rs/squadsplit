@@ -8,10 +8,12 @@ import { attachSession } from './middleware/auth.js'
 import { errorHandler } from './middleware/errorHandler.js'
 import { ErrorView } from './views/index.js'
 import authRoutes from './routes/auth.routes.js'
+import accountRoutes from './routes/account.routes.js'
 import joinRoutes from './routes/join.routes.js'
 import outingsRoutes from './routes/outings.routes.js'
 import pollsRoutes from './routes/polls.routes.js'
 import friendsRoutes from './routes/friends.routes.js'
+import notificationsRoutes from './routes/notifications.routes.js'
 
 export function createApp() {
   const app = express()
@@ -45,10 +47,12 @@ export function createApp() {
 
   // API Routers
   app.use('/api/auth', authRoutes)
+  app.use('/api/account', accountRoutes)
   app.use('/api/join', joinRoutes)
   app.use('/api/outings', outingsRoutes)
   app.use('/api/polls', pollsRoutes)
   app.use('/api/friends', friendsRoutes)
+  app.use('/api/notifications', notificationsRoutes)
 
   // 404 Fallback for unmatched API routes
   app.use((_req, res) => {

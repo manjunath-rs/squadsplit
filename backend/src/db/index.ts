@@ -23,8 +23,9 @@ export { schema }
 let schemaReadyPromise: Promise<void> | null = null
 
 /**
- * Idempotently ensures additive columns and tables (`starred_friends`, `user_sessions`)
- * exist without breaking existing Nuxt tables.
+ * Idempotently ensures additive columns, indexes, and tables (`starred_friends`,
+ * `notifications`, `user_sessions`, case-insensitive unique email index) exist
+ * without breaking existing Nuxt tables.
  */
 export function ensureSchemaExtensions(): Promise<void> {
   if (!schemaReadyPromise) {
@@ -44,6 +45,15 @@ export function ensureSchemaExtensions(): Promise<void> {
 
       try {
         await pool.query(`
+          CREATE UNIQUE INDEX IF NOT EXISTS users_email_lower_unique_idx
+            ON users (lower(email)) WHERE email IS NOT NULL;
+        `)
+      } catch {
+        // Ignore if users table has not been pushed yet
+      }
+
+      try {
+        await pool.query(`
           CREATE TABLE IF NOT EXISTS starred_friends (
             user_id text NOT NULL,
             friend_key text NOT NULL,
@@ -53,6 +63,27 @@ export function ensureSchemaExtensions(): Promise<void> {
         `)
       } catch {
         // Ignore if DB is unreachable during build/unit tests
+      }
+
+      try {
+        await pool.query(`
+          CREATE TABLE IF NOT EXISTS notifications (
+            id text PRIMARY KEY,
+            user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            actor_user_id text REFERENCES users(id) ON DELETE SET NULL,
+            outing_id text REFERENCES outings(id) ON DELETE CASCADE,
+            type text NOT NULL,
+            title text NOT NULL,
+            body text NOT NULL,
+            action_url text NOT NULL,
+            is_read boolean NOT NULL DEFAULT false,
+            created_at timestamp with time zone NOT NULL DEFAULT now()
+          );
+          CREATE INDEX IF NOT EXISTS notifications_user_read_created_idx
+            ON notifications (user_id, is_read, created_at DESC);
+        `)
+      } catch {
+        // Ignore if base tables have not been pushed yet
       }
 
       try {

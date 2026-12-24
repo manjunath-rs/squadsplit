@@ -1,5 +1,11 @@
 import { z } from 'zod'
 
+export const initialMemberDetailSchema = z.object({
+  displayName: z.string().trim().min(1).max(50),
+  userId: z.string().trim().optional().nullable(),
+  upiId: z.string().trim().max(100).optional().nullable(),
+})
+
 export const createOutingSchema = z.object({
   title: z
     .string()
@@ -19,6 +25,7 @@ export const createOutingSchema = z.object({
   joinPolicy: z.enum(['auto_approve', 'require_approval']).default('require_approval'),
   createRsvpPoll: z.boolean().default(true),
   initialMembers: z.array(z.string().trim().min(1)).optional().default([]),
+  initialMemberDetails: z.array(initialMemberDetailSchema).optional().default([]),
 })
 
 export const updateOutingSchema = z.object({
@@ -45,6 +52,7 @@ export const addManualMemberSchema = z.object({
     .min(2, 'Friend name must be at least 2 characters')
     .max(50, 'Friend name must be under 50 characters'),
   upiId: z.string().trim().max(100).optional().or(z.literal('')),
+  userId: z.string().trim().optional().nullable(),
   rsvpStatus: z.enum(['pending', 'going', 'maybe', 'not_going']).default('going'),
 })
 
@@ -62,6 +70,7 @@ export const joinOutingByCodeSchema = z.object({
   rsvpStatus: z.enum(['pending', 'going', 'maybe', 'not_going']).default('going'),
   upiId: z.string().trim().max(100).optional().or(z.literal('')),
   asAnotherFriend: z.boolean().optional(),
+  forceNewGuest: z.boolean().optional(),
 })
 
 export type CreateOutingInput = z.infer<typeof createOutingSchema>

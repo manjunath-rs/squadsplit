@@ -9,6 +9,7 @@ import type {
 } from '../schemas/settlement.js'
 import { requireOutingMember } from '../middleware/auth.js'
 import { createHttpError } from '../utils/errors.js'
+import { createNotifications, formatPaiseAmount } from '../utils/notifications.js'
 
 export async function getBalances(req: Request, res: Response): Promise<void> {
   await ensureSchemaExtensions()
@@ -22,7 +23,10 @@ export async function getBalances(req: Request, res: Response): Promise<void> {
 export async function createSettlement(req: Request, res: Response): Promise<void> {
   await ensureSchemaExtensions()
   const outingId = String(req.params.id)
-  const { member: requesterMember } = await requireOutingMember(req, outingId)
+  const { user, member: requesterMember, outing } = await requireOutingMember(
+    req,
+    outingId,
+  )
   const body = req.body as CreateSettlementInput
 
   const members = await MemberModel.listMembersByOuting(outingId)
@@ -63,6 +67,23 @@ export async function createSettlement(req: Request, res: Response): Promise<voi
     members,
   )
 
+  // Notify the payment receiver if they have a linked account
+  const receiverMember = members.find((m) => m.id === body.toMemberId)
+  if (receiverMember?.userId && receiverMember.userId !== user.id) {
+    const amountLabel = formatPaiseAmount(body.amount, outing.currency || 'INR')
+    await createNotifications([
+      {
+        userId: receiverMember.userId,
+        actorUserId: user.id,
+        outingId,
+        type: 'settlement_requested',
+        title: `Payment to confirm in ${outing.title || 'outing'}`,
+        body: `${payerMember?.displayName || requesterMember.displayName} marked ${amountLabel} as paid to you. Tap to confirm.`,
+        actionUrl: `/outings/${outingId}?tab=balances`,
+      },
+    ])
+  }
+
   res.status(201).json(SettlementView.renderSettlement(created, outingStatus))
 }
 
@@ -73,7 +94,10 @@ export async function updateSettlementStatus(
   await ensureSchemaExtensions()
   const outingId = String(req.params.id)
   const settlementId = String(req.params.settlementId)
-  const { member: requesterMember } = await requireOutingMember(req, outingId)
+  const { user, member: requesterMember, outing } = await requireOutingMember(
+    req,
+    outingId,
+  )
   const body = req.body as UpdateSettlementStatusInput
 
   const existing = await SettlementModel.findSettlementById(outingId, settlementId)
@@ -100,6 +124,25 @@ export async function updateSettlementStatus(
     outingId,
     members,
   )
+
+  // Notify the payer when their payment is confirmed or declined
+  const payerMember = members.find((m) => m.id === existing.fromMemberId)
+  if (payerMember?.userId && payerMember.userId !== user.id) {
+    const amountLabel = formatPaiseAmount(existing.amount, outing.currency || 'INR')
+    const actionVerb = body.status === 'confirmed' ? 'confirmed' : 'declined'
+
+    await createNotifications([
+      {
+        userId: payerMember.userId,
+        actorUserId: user.id,
+        outingId,
+        type: 'settlement_updated',
+        title: `Payment ${actionVerb} in ${outing.title || 'outing'}`,
+        body: `${requesterMember.displayName} ${actionVerb} your ${amountLabel} settlement.`,
+        actionUrl: `/outings/${outingId}?tab=balances`,
+      },
+    ])
+  }
 
   res.json(SettlementView.renderSettlement(updated, outingStatus))
 }

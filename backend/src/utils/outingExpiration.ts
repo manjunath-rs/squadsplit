@@ -41,3 +41,31 @@ export function isOutingPlanExpired(
   endOfDay.setHours(23, 59, 59, 999)
   return endOfDay.getTime() < now.getTime()
 }
+
+/**
+ * Returns true when an `active` outing with at least one logged expense has passed
+ * its scheduled end date (end-of-day), so it should automatically move to `settling`.
+ * - For `trip`: uses `endDate` if present, otherwise `eventDate`.
+ * - For `restaurant` / `party` / `outing`: uses `eventDate` end-of-day so evening
+ *   bills can still be logged during the outing and settling starts the next day.
+ */
+export function shouldAutoMoveToSettling(
+  outing?: OutingExpirationInput | null,
+  options: OutingExpirationOptions = {},
+): boolean {
+  if (!outing || outing.status !== 'active' || !options.hasExpenses || !outing.eventDate) {
+    return false
+  }
+
+  const targetValue =
+    outing.category === 'trip' && outing.endDate ? outing.endDate : outing.eventDate
+  const parsed = targetValue instanceof Date ? targetValue : new Date(targetValue)
+  if (Number.isNaN(parsed.getTime())) {
+    return false
+  }
+
+  const now = options.now ?? new Date()
+  const endOfDay = new Date(parsed)
+  endOfDay.setHours(23, 59, 59, 999)
+  return endOfDay.getTime() < now.getTime()
+}

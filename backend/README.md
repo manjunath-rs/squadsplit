@@ -5,8 +5,8 @@ Standalone REST API server for **SquadSplit / OutingSplit**, built with **Expres
 ## Architecture & Key Features
 
 - **MVC Folder Layout (`src/`):**
-  - `src/models/` — Domain data-access models wrapping Drizzle ORM queries & transactions (`user`, `session`, `outing`, `member`, `poll`, `expense`, `settlement`, `friend`).
-  - `src/controllers/` — HTTP request/response orchestrators & business rules (`auth`, `join`, `outing`, `member`, `poll`, `expense`, `settlement`, `friend`, `health`).
+  - `src/models/` — Domain data-access models wrapping Drizzle ORM queries & transactions (`user`, `session`, `outing`, `member`, `poll`, `expense`, `settlement`, `friend`, `notification`).
+  - `src/controllers/` — HTTP request/response orchestrators & business rules (`auth`, `account`, `join`, `outing`, `member`, `poll`, `expense`, `settlement`, `friend`, `notification`, `health`).
   - `src/views/` — Pure TypeScript JSON View Presenters/Serializers (no HTML template engine; whitelists public DTO fields and keeps sensitive columns like `passwordHash` out of responses).
   - `src/routes/` — Thin declarative Express routers wiring endpoints, Zod validation middleware, and controllers.
 - **Express 5 Native Async Error Handling:** Rejected promises in async route handlers and middleware automatically forward to the centralized error handler.
@@ -50,11 +50,13 @@ npm run dev
 ## API Endpoints
 
 - **Health:** `GET /api/health`
-- **Auth:** `GET /api/auth/me`, `POST /api/auth/guest`, `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/google`, `GET /api/auth/google/callback`
+- **Auth:** `GET /api/auth/me`, `POST /api/auth/check-email`, `POST /api/auth/guest`, `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/google`, `GET /api/auth/google/callback`
+- **Account:** `GET /api/account/me`, `PATCH /api/account/profile`, `POST /api/account/password`
 - **Invites & Joining:** `GET /api/join/:code`, `POST /api/join/:code`
 - **Outings:** `GET /api/outings`, `POST /api/outings`, `GET /api/outings/:id`, `PATCH /api/outings/:id`, `DELETE /api/outings/:id`
 - **Members:** `POST /api/outings/:id/members`, `PATCH /api/outings/:id/members/:memberId`
 - **Polls:** `POST /api/outings/:id/polls`, `POST /api/polls/:pollId/vote`, `PATCH /api/polls/:pollId`
-- **Expenses:** `GET /api/outings/:id/expenses`, `POST /api/outings/:id/expenses`, `DELETE /api/outings/:id/expenses/:expenseId`
+- **Expenses:** `GET /api/outings/:id/expenses`, `POST /api/outings/:id/expenses`, `PATCH /api/outings/:id/expenses/:expenseId`, `DELETE /api/outings/:id/expenses/:expenseId`
 - **Balances & Settlements:** `GET /api/outings/:id/balances`, `POST /api/outings/:id/settlements`, `PATCH /api/outings/:id/settlements/:settlementId`
 - **Friends:** `GET /api/friends` (supports `?toggleStar=<key>`)
+- **Notifications:** `GET /api/notifications`, `PATCH /api/notifications/read`

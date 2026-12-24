@@ -3,6 +3,12 @@ import { nanoid } from 'nanoid'
 import { db, schema } from '../db/index.js'
 import type { CreateOutingInput } from '../schemas/outing.js'
 import type { SessionUser } from '../utils/session.js'
+import {
+  matchKnownFriend,
+  resolveKnownFriendUserMap,
+  type InviteFriendInput,
+} from '../utils/friendLinking.js'
+import { shouldAutoMoveToSettling } from '../utils/outingExpiration.js'
 
 export type OutingRecord = typeof schema.outings.$inferSelect
 export type NewOutingRecord = typeof schema.outings.$inferInsert
@@ -12,6 +18,15 @@ export interface OutingListItem extends OutingRecord {
   memberCount: number
   totalSpent: number
   myMembership: OutingMemberRecord | null
+}
+
+export interface CreatedOutingResult {
+  outing: OutingRecord
+  linkedMembers: Array<{
+    id: string
+    userId: string
+    displayName: string
+  }>
 }
 
 export async function findOutingById(outingId: string): Promise<OutingRecord | undefined> {
@@ -75,6 +90,7 @@ export async function listOutingsForUser(userId: string): Promise<OutingListItem
       .select({
         outingId: schema.expenses.outingId,
         totalSpent: sql<number>`coalesce(sum(${schema.expenses.totalAmount}), 0)::int`,
+        expenseCount: sql<number>`count(*)::int`,
       })
       .from(schema.expenses)
       .where(inArray(schema.expenses.outingId, outingIds))
@@ -83,10 +99,34 @@ export async function listOutingsForUser(userId: string): Promise<OutingListItem
 
   const countMap = new Map(memberCounts.map((c) => [c.outingId, c.count]))
   const spentMap = new Map(expenseTotals.map((e) => [e.outingId, e.totalSpent]))
+  const expenseCountMap = new Map(expenseTotals.map((e) => [e.outingId, e.expenseCount]))
   const memberMap = new Map(memberships.map((m) => [m.outingId, m]))
+
+  // Auto-transition past-date active outings with logged expenses into 'settling'
+  const settlingDueIds = outingsList
+    .filter((o) =>
+      shouldAutoMoveToSettling(o, {
+        hasExpenses: (expenseCountMap.get(o.id) || 0) > 0,
+      }),
+    )
+    .map((o) => o.id)
+
+  if (settlingDueIds.length > 0) {
+    await db
+      .update(schema.outings)
+      .set({ status: 'settling' })
+      .where(
+        and(
+          inArray(schema.outings.id, settlingDueIds),
+          eq(schema.outings.status, 'active'),
+        ),
+      )
+  }
+  const settlingDueSet = new Set(settlingDueIds)
 
   return outingsList.map((o) => ({
     ...o,
+    status: settlingDueSet.has(o.id) ? ('settling' as const) : o.status,
     memberCount: countMap.get(o.id) || 1,
     totalSpent: spentMap.get(o.id) || 0,
     myMembership: memberMap.get(o.id) || null,
@@ -96,7 +136,7 @@ export async function listOutingsForUser(userId: string): Promise<OutingListItem
 export async function createOutingWithDefaults(
   user: SessionUser,
   body: CreateOutingInput,
-): Promise<OutingRecord> {
+): Promise<CreatedOutingResult> {
   const outingId = `out_${nanoid(10)}`
   const inviteCode = nanoid(8)
   const organizerMemberId = `mem_${nanoid(10)}`
@@ -104,7 +144,74 @@ export async function createOutingWithDefaults(
     body.initialTravelExpenseAmount && body.initialTravelExpenseAmount > 0,
   )
 
-  return db.transaction(async (tx) => {
+  const knownFriendMap = await resolveKnownFriendUserMap(user.id)
+
+  // Merge initialMemberDetails and legacy initialMembers into a deduplicated invite list
+  const inviteCandidatesMap = new Map<string, InviteFriendInput>()
+  for (const detail of body.initialMemberDetails || []) {
+    const trimmed = detail.displayName.trim()
+    const key = trimmed.toLowerCase()
+    if (trimmed.length >= 2 && key !== user.name.trim().toLowerCase()) {
+      inviteCandidatesMap.set(key, {
+        displayName: trimmed,
+        userId: detail.userId || null,
+        upiId: detail.upiId || null,
+      })
+    }
+  }
+  for (const name of body.initialMembers || []) {
+    const trimmed = name.trim()
+    const key = trimmed.toLowerCase()
+    if (
+      trimmed.length >= 2 &&
+      key !== user.name.trim().toLowerCase() &&
+      !inviteCandidatesMap.has(key)
+    ) {
+      inviteCandidatesMap.set(key, { displayName: trimmed })
+    }
+  }
+
+  const linkedUserIdsSeen = new Set<string>([user.id])
+  const invitedMembersToInsert: Array<{
+    id: string
+    outingId: string
+    userId: string | null
+    displayName: string
+    upiId: string | null
+    role: 'member'
+    joinStatus: 'joined' | 'unclaimed'
+    rsvpStatus: 'pending' | 'going'
+  }> = []
+
+  for (const candidate of inviteCandidatesMap.values()) {
+    const matched = matchKnownFriend(candidate, knownFriendMap)
+    if (matched && !linkedUserIdsSeen.has(matched.userId)) {
+      linkedUserIdsSeen.add(matched.userId)
+      invitedMembersToInsert.push({
+        id: `mem_${nanoid(10)}`,
+        outingId,
+        userId: matched.userId,
+        displayName: candidate.displayName || matched.displayName,
+        upiId: candidate.upiId || matched.upiId || null,
+        role: 'member',
+        joinStatus: 'joined',
+        rsvpStatus: 'pending',
+      })
+    } else if (!matched) {
+      invitedMembersToInsert.push({
+        id: `mem_${nanoid(10)}`,
+        outingId,
+        userId: null, // Unclaimed manual placeholder until friend claims it via link
+        displayName: candidate.displayName,
+        upiId: candidate.upiId || null,
+        role: 'member',
+        joinStatus: 'unclaimed',
+        rsvpStatus: 'going',
+      })
+    }
+  }
+
+  const createdOuting = await db.transaction(async (tx) => {
     const [outing] = await tx
       .insert(schema.outings)
       .values({
@@ -135,32 +242,14 @@ export async function createOutingWithDefaults(
       rsvpStatus: 'going',
     })
 
-    const uniqueFriendNames = Array.from(
-      new Set(
-        (body.initialMembers || [])
-          .map((n) => n.trim())
-          .filter((n) => n.length >= 2 && n.toLowerCase() !== user.name.toLowerCase()),
-      ),
-    )
-
-    const placeholderMembers = uniqueFriendNames.map((friendName) => ({
-      id: `mem_${nanoid(10)}`,
-      outingId,
-      userId: null,
-      displayName: friendName,
-      role: 'member' as const,
-      joinStatus: 'unclaimed' as const,
-      rsvpStatus: 'going' as const,
-    }))
-
-    if (placeholderMembers.length > 0) {
-      await tx.insert(schema.outingMembers).values(placeholderMembers)
+    if (invitedMembersToInsert.length > 0) {
+      await tx.insert(schema.outingMembers).values(invitedMembersToInsert)
     }
 
     if (hasInitialTravelExpense && body.initialTravelExpenseAmount) {
       const expenseId = `exp_${nanoid(10)}`
       const totalPaise = body.initialTravelExpenseAmount
-      const allMemberIds = [organizerMemberId, ...placeholderMembers.map((m) => m.id)]
+      const allMemberIds = [organizerMemberId, ...invitedMembersToInsert.map((m) => m.id)]
       const count = allMemberIds.length
       const baseShare = Math.floor(totalPaise / count)
       const remainder = totalPaise - baseShare * count
@@ -232,6 +321,16 @@ export async function createOutingWithDefaults(
 
     return outing!
   })
+
+  const linkedMembers = invitedMembersToInsert
+    .filter((m): m is typeof m & { userId: string } => Boolean(m.userId))
+    .map((m) => ({
+      id: m.id,
+      userId: m.userId,
+      displayName: m.displayName,
+    }))
+
+  return { outing: createdOuting, linkedMembers }
 }
 
 export async function updateOutingById(
@@ -244,6 +343,23 @@ export async function updateOutingById(
     .where(eq(schema.outings.id, outingId))
     .returning()
   return updated
+}
+
+export async function autoMoveOutingToSettlingIfDue(
+  outing: OutingRecord,
+  expenseCount: number,
+): Promise<OutingRecord> {
+  if (!shouldAutoMoveToSettling(outing, { hasExpenses: expenseCount > 0 })) {
+    return outing
+  }
+
+  const [updated] = await db
+    .update(schema.outings)
+    .set({ status: 'settling' })
+    .where(and(eq(schema.outings.id, outing.id), eq(schema.outings.status, 'active')))
+    .returning()
+
+  return updated || outing
 }
 
 export async function deleteOutingCascade(outingId: string): Promise<void> {
@@ -282,12 +398,19 @@ export async function deleteOutingCascade(outingId: string): Promise<void> {
   })
 }
 
-export async function getOutingTotalSpent(outingId: string): Promise<number> {
+export async function getOutingSpentSummary(
+  outingId: string,
+): Promise<{ totalSpent: number; expenseCount: number }> {
   const [spentRow] = await db
     .select({
       totalSpent: sql<number>`coalesce(sum(${schema.expenses.totalAmount}), 0)::int`,
+      expenseCount: sql<number>`count(*)::int`,
     })
     .from(schema.expenses)
     .where(eq(schema.expenses.outingId, outingId))
-  return spentRow?.totalSpent || 0
+
+  return {
+    totalSpent: spentRow?.totalSpent || 0,
+    expenseCount: spentRow?.expenseCount || 0,
+  }
 }
