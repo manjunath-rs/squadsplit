@@ -38,34 +38,36 @@
   --inverted-foreground: #ffffff;
 }
 
-/* Shadcn UI Dark Theme (Clean Zinc 950 & Indigo 500) */
+/* SquadSplit Dark Theme (Layered Neutral Gray Shades) */
 .dark {
   --radius: 0.625rem;
-  --background: #09090b;
-  --foreground: #fafafa;
-  --card: #121215;
-  --card-foreground: #fafafa;
-  --popover: #121215;
-  --popover-foreground: #fafafa;
+  --border-muted-hex: #474f5c;
+
+  --background: #1c1f24;
+  --foreground: #f3f4f6;
+  --card: #252930;
+  --card-foreground: #f3f4f6;
+  --popover: #252930;
+  --popover-foreground: #f3f4f6;
   --primary: #6366f1;
   --primary-strong: #4f46e5;
   --primary-foreground: #ffffff;
-  --secondary: #1e1e24;
-  --secondary-foreground: #fafafa;
-  --muted: #18181b;
-  --muted-foreground: #a1a1aa;
-  --accent: #1f1f26;
-  --accent-foreground: #fafafa;
+  --secondary: #2f343d;
+  --secondary-foreground: #f3f4f6;
+  --muted: #2a2f37;
+  --muted-foreground: #9ca3af;
+  --accent: #323842;
+  --accent-foreground: #f9fafb;
   --destructive: #f43f5e;
   --destructive-foreground: #ffffff;
-  --border: #27272a;
-  --input: #27272a;
+  --border: #3a404a;
+  --input: #474f5c;
   --ring: #6366f1;
 
   --success: #10b981;
   --warning: #f59e0b;
-  --dimmed-foreground: #71717a;
-  --inverted-foreground: #09090b;
+  --dimmed-foreground: #6b7280;
+  --inverted-foreground: #1c1f24;
 }
 
 @theme inline {
