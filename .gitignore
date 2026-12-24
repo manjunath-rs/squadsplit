@@ -1,43 +1,79 @@
 # Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
 
-# dependencies
+# Dependencies
 node_modules/
+.pnp
+.pnp.js
 
-# Expo
-.expo/
-dist/
-web-build/
-expo-env.d.ts
-
-# Native
-.kotlin/
-*.orig.*
-*.jks
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
 *.p8
 *.p12
-*.key
+*.jks
+*.keystore
 *.mobileprovision
 
-# Metro
-.metro-health-check*
+# Build Outputs & Caches
+dist/
+build/
+web-build/
+.cache/
+.eslintcache
+*.tsbuildinfo
 
-# debug
+# Nuxt 4 / Nitro / Vite (web/)
+.nuxt/
+.output/
+.nitro/
+.data/
+
+# Expo / React Native / Metro (mobile/)
+.expo/
+.expo-shared/
+expo-env.d.ts
+.metro-health-check*
+.kotlin/
+*.orig.*
+*.apk
+*.aab
+*.ipa
+mobile/ios/
+mobile/android/
+
+# Testing & Coverage
+coverage/
+.vitest/
+test-results/
+
+# Logs & Runtime (npm / PM2 / Node)
+logs/
+*.log
 npm-debug.*
 yarn-debug.*
 yarn-error.*
+pnpm-debug.*
+*.pid
+*.seed
+*.pid.lock
 
-# macOS
+# Temporary & Backup Files
+tmp/
+temp/
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
+
+# OS & Editors
 .DS_Store
-*.pem
-
-# local env files
-.env*.local
-
-# typescript
-*.tsbuildinfo
-
-example
-
-# generated native folders
-/ios
-/android
+._*
+Thumbs.db
+Desktop.ini
+.idea/
+*.iml
+*.sublime-workspace

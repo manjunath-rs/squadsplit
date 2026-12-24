@@ -1,56 +1,49 @@
-# Welcome to your Expo app 👋
+# SquadSplit
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Both clients call the same Express server through `shared/api.ts` (imported via `@shared/api`). The initial screen previews an outing using `GET /api/join/:code`. Express owns sessions, business rules and PostgreSQL access.
 
-## Get started
+| Directory | Purpose |
+| --- | --- |
+| backend/ | Express 5 API, Drizzle schema and Vitest tests |
+| web/app/ | Nuxt 4 and Vue browser UI |
+| mobile/src/app/ | Expo SDK 58 and React Native screens for iOS and Android |
+| shared/ | Framework-independent TypeScript API client (`@shared/*`) |
 
-1. Install dependencies
+All four directories are tracked together in this repository.
 
-   ```bash
-   npm install
-   ```
+## Local development
 
-2. Start the app
+Use Node 24, npm and a local PostgreSQL database. Each application has its own lockfile.
 
-   ```bash
-   npx expo start
-   ```
+1. Run `npm run setup` from the root.
+2. Copy `backend/.env.example` to `backend/.env` if missing. Set `DATABASE_URL` to your development database and `FRONTEND_URL=http://localhost:3000`. For a new empty database run `npm --prefix backend run db:push`.
+3. Run each command in a separate terminal from the root.
 
-In the output, you'll find options to open the app in a
+| Command | Result |
+| --- | --- |
+| `npm run backend` | Express at http://localhost:4000/api/health |
+| `npm run web` | Nuxt at http://localhost:3000 |
+| `npm run mobile` | Expo development server |
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+The browser and iOS simulator default to http://localhost:4000/api. Android Emulator uses http://10.0.2.2:4000/api. For a physical phone on a trusted Wi-Fi network, set `HOST=0.0.0.0` in backend/.env and `EXPO_PUBLIC_API_BASE=http://YOUR_LAN_IP:4000/api` in mobile/.env. Restart both services.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+Override the web URL with `NUXT_PUBLIC_API_BASE` in web/.env. Include the /api suffix. Keep credentials exclusively in backend/.env.
 
-## Get a fresh project
+## Verification
 
-When you're ready, run:
+Run `npm run lint` for mobile and shared code, `npm run typecheck` for all three apps, `npm test` for Express, and `npm run build` for Express and Nuxt. Run Expo commands inside `mobile/`.
 
-```bash
-npm run reset-project
-```
+## Documentation
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+| Document | Contents |
+| --- | --- |
+| [docs/TECHSTACK.md](docs/TECHSTACK.md) | Languages, frameworks, libraries, and tooling versions across all apps |
+| [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) | Phased implementation roadmap and progress checklist across all apps |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System topology, MVC layout, dual-transport auth, split engine, and 12-table PostgreSQL schema |
+| [docs/API.md](docs/API.md) | Complete REST API endpoint reference |
+| [backend/README.md](backend/README.md) | Express 5 + Drizzle ORM backend setup, scripts, and endpoints |
+| [web/README.md](web/README.md) | Nuxt 4 + Vue 3 web client setup, env vars, and deployment notes |
+| [mobile/README.md](mobile/README.md) | Expo SDK 58 + React Native setup, emulator/LAN URLs, and EAS notes |
+| [shared/README.md](shared/README.md) | `@shared/*` framework-independent API client rules and alias wiring |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Setup, conventions, and pre-PR verification checklist |
+| [AGENTS.md](AGENTS.md) | AI coding agent guidelines for this repository |
