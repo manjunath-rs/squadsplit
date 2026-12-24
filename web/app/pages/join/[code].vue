@@ -76,6 +76,8 @@ const friendlyCategoryLabel = computed(() => {
   const cat = inviteData.value?.outing.category
   if (cat === 'restaurant') return 'Dinner & Cafe Invite'
   if (cat === 'trip') return 'Trip & Vacation Invite'
+  if (cat === 'party') return 'Party & Celebrations Invite'
+  if (cat === 'outing') return 'Group Outing Invite'
   return `${cat || 'Outing'} Invite`
 })
 

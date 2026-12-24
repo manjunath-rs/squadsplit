@@ -9,7 +9,7 @@ const router = useRouter()
 const toast = useToast()
 
 const joinCodeInput = ref('')
-const selectedCategoryFilter = ref<'all' | 'trip' | 'restaurant'>('all')
+const selectedCategoryFilter = ref<'all' | 'restaurant' | 'trip' | 'party' | 'outing'>('all')
 const selectedOwnershipFilter = ref<'all' | 'created' | 'joined'>(
   route.query.filter === 'created' ? 'created' : 'all',
 )
@@ -317,6 +317,32 @@ const categoryIconMap: Record<string, string> = {
   restaurant: 'utensils',
   party: 'party-popper',
   outing: 'map-pin',
+}
+
+const categoryLabelMap: Record<string, string> = {
+  restaurant: 'Dinner & Cafe',
+  trip: 'Trip & Vacation',
+  party: 'Party & Celebrations',
+  outing: 'General Outing',
+}
+
+const categoryFilterOptions = [
+  { value: 'all', label: 'All Types', icon: 'layers' },
+  { value: 'restaurant', label: 'Dinner & Cafe', icon: 'utensils' },
+  { value: 'trip', label: 'Trip & Vacation', icon: 'compass' },
+  { value: 'party', label: 'Party & Celebrations', icon: 'party-popper' },
+  { value: 'outing', label: 'General Outing', icon: 'map-pin' },
+] as const
+
+const activeCategoryFilterOption = computed(
+  () =>
+    categoryFilterOptions.find((opt) => opt.value === selectedCategoryFilter.value) ??
+    categoryFilterOptions[0],
+)
+
+function getCategoryLabel(category?: string | null): string {
+  if (!category) return 'Outing'
+  return categoryLabelMap[category] || category
 }
 
 const createdByMeCount = computed(() => {
@@ -987,8 +1013,8 @@ const activeOutingsCount = computed(() => {
                       <p class="text-sm font-bold text-foreground group-hover:text-primary transition-colors truncate">
                         {{ inv.title }}
                       </p>
-                      <Badge variant="secondary" class="capitalize text-[10px] shrink-0">
-                        {{ inv.category === 'restaurant' ? 'Dinner & Cafe' : inv.category }}
+                      <Badge variant="secondary" class="text-[10px] shrink-0">
+                        {{ getCategoryLabel(inv.category) }}
                       </Badge>
                     </div>
                     <p class="text-xs text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
@@ -1096,32 +1122,28 @@ const activeOutingsCount = computed(() => {
                   </button>
                 </div>
 
-                <!-- Category Filter Tabs -->
-                <div class="grid grid-cols-3 sm:inline-flex w-full sm:w-auto items-center rounded-lg bg-secondary p-1 text-xs font-medium">
-                  <button
-                    type="button"
-                    class="rounded-md px-2.5 py-1.5 text-center whitespace-nowrap transition cursor-pointer"
-                    :class="selectedCategoryFilter === 'all' ? 'bg-card text-foreground shadow-2xs font-semibold' : 'text-muted-foreground hover:text-foreground'"
-                    @click="selectedCategoryFilter = 'all'"
-                  >
-                    All Types
-                  </button>
-                  <button
-                    type="button"
-                    class="rounded-md px-2.5 py-1.5 text-center whitespace-nowrap transition cursor-pointer"
-                    :class="selectedCategoryFilter === 'restaurant' ? 'bg-card text-foreground shadow-2xs font-semibold' : 'text-muted-foreground hover:text-foreground'"
-                    @click="selectedCategoryFilter = 'restaurant'"
-                  >
-                    Dinner &amp; Cafe
-                  </button>
-                  <button
-                    type="button"
-                    class="rounded-md px-2.5 py-1.5 text-center whitespace-nowrap transition cursor-pointer"
-                    :class="selectedCategoryFilter === 'trip' ? 'bg-card text-foreground shadow-2xs font-semibold' : 'text-muted-foreground hover:text-foreground'"
-                    @click="selectedCategoryFilter = 'trip'"
-                  >
-                    Trip &amp; Vacation
-                  </button>
+                <!-- Category Filter Dropdown -->
+                <div class="w-full sm:w-52">
+                  <Select v-model="selectedCategoryFilter">
+                    <SelectTrigger class="h-9 rounded-lg px-2.5 text-xs font-medium" aria-label="Filter outings by type">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <LucideIcon :name="activeCategoryFilterOption.icon" class="w-3.5 h-3.5 text-primary shrink-0" />
+                        <span class="truncate font-semibold text-foreground">{{ activeCategoryFilterOption.label }}</span>
+                      </div>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem
+                        v-for="opt in categoryFilterOptions"
+                        :key="opt.value"
+                        :value="opt.value"
+                      >
+                        <div class="flex items-center gap-2 text-xs font-medium">
+                          <LucideIcon :name="opt.icon" class="w-3.5 h-3.5 text-primary shrink-0" />
+                          <span>{{ opt.label }}</span>
+                        </div>
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
             </div>
@@ -1152,7 +1174,7 @@ const activeOutingsCount = computed(() => {
                       ? 'No invited plans found'
                       : selectedCategoryFilter === 'all'
                         ? 'No outings yet'
-                        : `No ${selectedCategoryFilter === 'restaurant' ? 'dinner/cafe' : 'trip'} plans found`
+                        : `No ${getCategoryLabel(selectedCategoryFilter).toLowerCase()} plans found`
                 }}
               </h3>
               <p class="text-xs text-muted-foreground leading-relaxed">
@@ -1199,8 +1221,8 @@ const activeOutingsCount = computed(() => {
                         <h3 class="font-bold text-sm text-foreground group-hover:text-primary transition-colors line-clamp-1">
                           {{ item.title }}
                         </h3>
-                        <p class="text-xs text-muted-foreground capitalize flex items-center gap-1">
-                          <span>{{ item.category === 'restaurant' ? 'Dinner & Cafe' : item.category }}</span>
+                        <p class="text-xs text-muted-foreground flex items-center gap-1">
+                          <span>{{ getCategoryLabel(item.category) }}</span>
                           <span v-if="item.location" class="truncate max-w-[130px]">• {{ item.location }}</span>
                         </p>
                       </div>
