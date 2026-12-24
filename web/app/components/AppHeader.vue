@@ -3,12 +3,41 @@ import { emailLoginSchema, emailRegisterSchema, guestAuthSchema, looksLikeEmail 
 
 const authStore = useAuthStore()
 const notificationsStore = useNotificationsStore()
+const joinModal = useJoinModal()
 const toast = useToast()
 const colorMode = useColorMode()
+const route = useRoute()
 const router = useRouter()
 const runtimeConfig = useRuntimeConfig()
 const isGoogleAuthEnabled = computed(() => Boolean(runtimeConfig.public.googleAuthEnabled))
 const googleAuthUrl = useApiUrl('/api/auth/google')
+
+const userInitials = computed(() => {
+  const name = authStore.user?.name?.trim() || 'U'
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('')
+})
+
+const joinCodeInput = ref('')
+
+async function handleJoinFromModal() {
+  const code = extractInviteCode(joinCodeInput.value)
+  if (!code) {
+    toast.add({
+      title: 'Invite code required',
+      description: 'Paste an 8-character invite code or full /join/... link.',
+      variant: 'warning',
+    })
+    return
+  }
+  joinModal.close()
+  joinCodeInput.value = ''
+  await router.push(`/join/${encodeURIComponent(code)}`)
+}
 
 onMounted(() => {
   if (authStore.loggedIn) {
@@ -77,7 +106,7 @@ watch(
       showLoginPassword.value = false
       showRegisterPassword.value = false
     } else if (authStore.isGuest) {
-      activeTab.value = 'upgrade'
+      activeTab.value = authStore.authModalTab === 'login' ? 'login' : 'upgrade'
       if (authStore.user?.name) {
         if (looksLikeEmail(authStore.user.name)) {
           registerState.email = authStore.user.name.trim().toLowerCase()
@@ -86,6 +115,17 @@ watch(
           registerState.name = authStore.user.name
         }
       }
+    } else {
+      activeTab.value = authStore.authModalTab
+    }
+  },
+)
+
+watch(
+  () => joinModal.isOpen.value,
+  (opened) => {
+    if (!opened) {
+      joinCodeInput.value = ''
     }
   },
 )
@@ -182,128 +222,186 @@ async function handleLogout() {
   <header class="sticky top-0 z-40 border-b border-border bg-card/90 backdrop-blur-md">
     <div class="h-[3px] w-full bg-gradient-to-r from-logo-blue-deep via-logo-blue to-brand" />
     <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex h-14 items-center justify-between gap-4">
-      <!-- Left: Brand Logo & Main Nav -->
-      <div class="flex items-center gap-6">
-        <NuxtLink to="/" class="flex items-center gap-2.5 group">
-          <img
-            src="/favicon.svg?v=2"
-            alt="SquadSplit logo"
-            class="h-8 w-8 rounded-xl shadow-xs ring-1 ring-primary/20 shrink-0 group-hover:scale-105 transition-transform"
-          />
-          <div class="flex items-baseline tracking-tight text-lg leading-none select-none">
-            <span class="font-extrabold text-foreground">Squad</span>
-            <span
-              class="font-black bg-gradient-to-r from-primary via-indigo-500 to-emerald-500 bg-clip-text text-transparent"
-            >
-              Split
-            </span>
-            <span class="ml-0.5 inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
-          </div>
-        </NuxtLink>
-
-        <nav class="hidden md:flex items-center gap-1 text-sm">
-          <NuxtLink
-            to="/"
-            class="px-3 py-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-            active-class="text-foreground bg-secondary font-semibold"
+      <!-- Left: Brand Logo Only -->
+      <NuxtLink to="/" class="flex items-center gap-2.5 group shrink-0">
+        <img
+          src="/favicon.svg?v=2"
+          alt="SquadSplit logo"
+          class="h-8 w-8 rounded-xl shadow-xs ring-1 ring-primary/20 shrink-0 group-hover:scale-105 transition-transform"
+        />
+        <div class="flex items-baseline tracking-tight text-lg leading-none select-none">
+          <span class="font-extrabold text-foreground">Squad</span>
+          <span
+            class="font-black bg-gradient-to-r from-primary via-indigo-500 to-emerald-500 bg-clip-text text-transparent"
           >
-            My Outings
-          </NuxtLink>
-          <NuxtLink
-            to="/friends"
-            class="px-3 py-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors flex items-center gap-1.5"
-            active-class="text-foreground bg-secondary font-semibold"
-          >
-            <LucideIcon name="users" class="h-3.5 w-3.5" />
-            <span>Friends</span>
-          </NuxtLink>
-        </nav>
-      </div>
+            Split
+          </span>
+          <span class="ml-0.5 inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
+        </div>
+      </NuxtLink>
 
-      <!-- Right Actions: ColorMode Switch, User Profile / Guest State -->
+      <!-- Right Actions: Theme, Primary Action, Notifications & Avatar Dropdown -->
       <div class="flex items-center gap-2">
         <!-- Theme Mode Toggle Button -->
         <ClientOnly v-if="!colorMode?.forced">
           <Button
             :icon="isDark ? 'sun' : 'moon'"
-            variant="outline"
-            size="sm"
+            variant="ghost"
+            size="icon"
+            class="h-8 w-8 text-muted-foreground hover:text-foreground"
             :aria-label="`Switch to ${isDark ? 'light' : 'dark'} mode`"
+            :title="`Switch to ${isDark ? 'light' : 'dark'} mode`"
             @click="isDark = !isDark"
-          >
-            <span class="hidden lg:inline text-xs">{{ isDark ? 'Light' : 'Dark' }}</span>
-          </Button>
+          />
           <template #fallback>
             <div class="h-8 w-8" />
           </template>
         </ClientOnly>
 
         <template v-if="authStore.loggedIn && authStore.user">
-          <NotificationBell />
-
-          <div
-            class="hidden sm:flex items-center gap-1.5 rounded-lg border border-border bg-secondary/60 px-2.5 py-1 text-xs transition-colors cursor-pointer hover:border-primary/50"
-            :title="authStore.isGuest ? 'Click to upgrade your guest account' : 'Manage your account profile & password'"
-            @click="
-              () => {
-                if (authStore.isGuest) {
-                  activeTab = 'upgrade'
-                  authStore.openUpgradeModal()
-                } else {
-                  router.push('/account')
-                }
-              }
-            "
-          >
-            <LucideIcon
-              :name="authStore.isGuest ? 'user' : 'shield-check'"
-              class="h-3.5 w-3.5 text-primary"
-            />
-            <span class="font-semibold text-foreground truncate max-w-[110px]">{{ authStore.user.name }}</span>
-            <Badge :variant="authStore.isGuest ? 'warning' : 'success'" class="px-1.5 py-0 text-[10px]">
-              {{ authStore.isGuest ? 'Guest' : 'Saved' }}
-            </Badge>
-          </div>
-
           <Button
-            v-if="authStore.isGuest"
+            v-if="route.path !== '/outings/new'"
+            to="/outings/new"
             size="sm"
             variant="default"
-            icon="user-check"
-            class="font-semibold"
-            @click="
-              () => {
-                activeTab = 'upgrade'
-                authStore.openUpgradeModal()
-              }
-            "
+            icon="plus"
+            class="hidden sm:inline-flex font-semibold"
           >
-            <span class="hidden sm:inline">Register / Save Account</span>
-            <span class="sm:hidden">Save</span>
+            New Outing
           </Button>
 
-          <Button
-            size="sm"
-            variant="ghost"
-            icon="log-out"
-            aria-label="Sign out"
-            @click="handleLogout"
-          />
+          <NotificationBell />
+
+          <!-- User Avatar Dropdown Menu -->
+          <DropdownMenu>
+            <DropdownMenuTrigger as-child>
+              <button
+                type="button"
+                aria-label="Open workspace menu"
+                class="flex items-center gap-2 rounded-full border border-border bg-secondary/60 pl-1 pr-2.5 py-1 text-xs transition-all hover:border-primary/50 hover:bg-accent focus:outline-none focus:ring-2 focus:ring-ring cursor-pointer"
+              >
+                <div class="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-[11px] font-bold overflow-hidden">
+                  <img
+                    v-if="authStore.user.avatarUrl"
+                    :src="authStore.user.avatarUrl"
+                    :alt="authStore.user.name"
+                    class="h-full w-full object-cover"
+                  />
+                  <span v-else>{{ userInitials }}</span>
+                  <span
+                    v-if="authStore.isGuest"
+                    class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-amber-500 ring-2 ring-card"
+                    title="Guest session"
+                  />
+                </div>
+                <span class="hidden sm:inline font-semibold text-foreground truncate max-w-[110px]">
+                  {{ authStore.user.name }}
+                </span>
+                <LucideIcon name="chevron-down" class="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+              </button>
+            </DropdownMenuTrigger>
+
+            <DropdownMenuContent class="w-60">
+              <DropdownMenuLabel class="space-y-0.5 py-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-foreground truncate">{{ authStore.user.name }}</span>
+                  <Badge
+                    v-if="authStore.isGuest"
+                    variant="warning"
+                    class="px-1.5 py-0 text-[10px] shrink-0"
+                  >
+                    Guest
+                  </Badge>
+                </div>
+                <p class="text-[11px] font-normal text-muted-foreground truncate">
+                  {{ authStore.user.email || 'Quick Guest session' }}
+                </p>
+              </DropdownMenuLabel>
+
+              <DropdownMenuSeparator />
+
+              <DropdownMenuItem
+                :class="route.path === '/' ? 'bg-primary/10 text-primary font-semibold' : ''"
+                @select="router.push('/')"
+              >
+                <LucideIcon name="calendar-days" class="h-4 w-4 shrink-0" />
+                <span class="flex-1">My Outings</span>
+                <span v-if="route.path === '/'" class="h-1.5 w-1.5 rounded-full bg-primary" />
+              </DropdownMenuItem>
+
+              <DropdownMenuItem
+                :class="route.path === '/friends' ? 'bg-primary/10 text-primary font-semibold' : ''"
+                @select="router.push('/friends')"
+              >
+                <LucideIcon name="users" class="h-4 w-4 shrink-0" />
+                <span class="flex-1">Frequent Friends</span>
+                <span v-if="route.path === '/friends'" class="h-1.5 w-1.5 rounded-full bg-primary" />
+              </DropdownMenuItem>
+
+              <DropdownMenuItem @select="joinModal.open()">
+                <LucideIcon name="qr-code" class="h-4 w-4 shrink-0" />
+                <span class="flex-1">Join with Code</span>
+              </DropdownMenuItem>
+
+              <DropdownMenuSeparator />
+
+              <DropdownMenuItem
+                v-if="authStore.isGuest"
+                class="text-amber-700 dark:text-amber-400 font-semibold"
+                @select="authStore.openUpgradeModal('upgrade')"
+              >
+                <LucideIcon name="user-check" class="h-4 w-4 shrink-0" />
+                <span class="flex-1">Save / Upgrade Account</span>
+              </DropdownMenuItem>
+
+              <DropdownMenuItem
+                :class="route.path === '/account' ? 'bg-primary/10 text-primary font-semibold' : ''"
+                @select="router.push('/account')"
+              >
+                <LucideIcon name="shield-check" class="h-4 w-4 shrink-0" />
+                <span class="flex-1">Account &amp; Security</span>
+                <span v-if="route.path === '/account'" class="h-1.5 w-1.5 rounded-full bg-primary" />
+              </DropdownMenuItem>
+
+              <DropdownMenuSeparator />
+
+              <DropdownMenuItem
+                class="text-destructive focus:bg-destructive/10 focus:text-destructive data-[highlighted]:bg-destructive/10 data-[highlighted]:text-destructive"
+                @select="handleLogout()"
+              >
+                <LucideIcon name="log-out" class="h-4 w-4 shrink-0" />
+                <span class="flex-1">Sign Out</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </template>
 
         <template v-else>
           <Button
             size="sm"
-            variant="outline"
-            icon="user"
-            @click="
-              () => {
-                activeTab = 'login'
-                authStore.openUpgradeModal()
-              }
-            "
+            variant="ghost"
+            icon="qr-code"
+            class="text-muted-foreground hover:text-foreground"
+            @click="joinModal.open()"
           >
-            Sign In / Guest
+            <span class="hidden sm:inline">Join</span>
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            icon="log-in"
+            @click="authStore.openUpgradeModal('login')"
+          >
+            Sign In
+          </Button>
+          <Button
+            size="sm"
+            variant="default"
+            icon="sparkles"
+            class="hidden sm:inline-flex font-semibold"
+            @click="authStore.openUpgradeModal('upgrade')"
+          >
+            Get Started
           </Button>
         </template>
       </div>
@@ -564,6 +662,60 @@ async function handleLogout() {
               :loading="authStore.isSubmitting"
             >
               Continue as Guest
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+
+    <!-- Quick Join Outing by Invite Code Dialog -->
+    <Dialog v-model:open="joinModal.isOpen.value">
+      <DialogContent class="sm:max-w-md space-y-4">
+        <DialogHeader>
+          <div class="flex items-center gap-2.5">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
+              <LucideIcon name="qr-code" class="h-5 w-5" />
+            </div>
+            <div>
+              <DialogTitle class="text-base font-bold tracking-tight">
+                Join a Friend's Outing
+              </DialogTitle>
+              <DialogDescription class="text-xs">
+                Paste an invite link or 8-character code shared with you.
+              </DialogDescription>
+            </div>
+          </div>
+        </DialogHeader>
+
+        <form class="space-y-3" @submit.prevent="handleJoinFromModal">
+          <div class="space-y-1.5">
+            <Label required>Invite Code or Link</Label>
+            <Input
+              v-model="joinCodeInput"
+              icon="link"
+              placeholder="e.g. GOA2026X or https://.../join/GOA2026X"
+              class="w-full"
+              autofocus
+            />
+          </div>
+
+          <div class="flex justify-end gap-2 pt-1">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              @click="joinModal.close()"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="default"
+              size="sm"
+              icon="arrow-right"
+              class="font-semibold"
+            >
+              Open Outing Invite
             </Button>
           </div>
         </form>

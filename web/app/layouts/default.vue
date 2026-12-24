@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const authStore = useAuthStore()
+const joinModal = useJoinModal()
 const route = useRoute()
 </script>
 
@@ -22,18 +23,38 @@ const route = useRoute()
           <span>•</span>
           <span>Squad dinners, trips &amp; smart bill splitting</span>
         </div>
-        <div class="flex items-center gap-4">
+
+        <div v-if="authStore.loggedIn" class="flex items-center gap-4">
           <NuxtLink to="/" class="hover:text-foreground transition-colors">My Outings</NuxtLink>
           <NuxtLink to="/friends" class="hover:text-foreground transition-colors">Frequent Friends</NuxtLink>
           <NuxtLink to="/outings/new" class="hover:text-foreground transition-colors">New Outing</NuxtLink>
-          <NuxtLink v-if="authStore.loggedIn" to="/account" class="hover:text-foreground transition-colors">Account</NuxtLink>
+          <NuxtLink to="/account" class="hover:text-foreground transition-colors">Account</NuxtLink>
+        </div>
+        <div v-else class="flex items-center gap-4">
+          <NuxtLink to="/" class="hover:text-foreground transition-colors">Home</NuxtLink>
+          <NuxtLink to="/outings/new" class="hover:text-foreground transition-colors">New Outing</NuxtLink>
+          <button
+            type="button"
+            class="hover:text-foreground transition-colors cursor-pointer"
+            @click="joinModal.open()"
+          >
+            Join with Code
+          </button>
+          <button
+            type="button"
+            class="hover:text-foreground transition-colors cursor-pointer"
+            @click="authStore.openUpgradeModal('login')"
+          >
+            Sign In
+          </button>
         </div>
       </div>
     </footer>
 
     <!-- Mobile Sticky Bottom Navigation Bar -->
     <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-card/95 backdrop-blur-md">
-      <div class="grid grid-cols-4 h-14">
+      <!-- Logged-in mobile workspace bar -->
+      <div v-if="authStore.loggedIn" class="grid grid-cols-4 h-14">
         <NuxtLink
           to="/"
           class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors"
@@ -58,11 +79,10 @@ const route = useRoute()
           :class="route.path === '/outings/new' ? 'text-primary font-semibold' : 'text-muted-foreground'"
         >
           <LucideIcon name="plus-circle" class="h-4 w-4" />
-          <span>New Plan</span>
+          <span>New Outing</span>
         </NuxtLink>
 
         <NuxtLink
-          v-if="authStore.loggedIn"
           to="/account"
           class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors"
           :class="route.path === '/account' ? 'text-primary font-semibold' : 'text-muted-foreground'"
@@ -72,14 +92,44 @@ const route = useRoute()
             {{ authStore.user?.name || 'Account' }}
           </span>
         </NuxtLink>
+      </div>
+
+      <!-- Logged-out visitor mobile bar -->
+      <div v-else class="grid grid-cols-4 h-14">
+        <NuxtLink
+          to="/"
+          class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors"
+          :class="route.path === '/' ? 'text-primary font-semibold' : 'text-muted-foreground'"
+        >
+          <LucideIcon name="home" class="h-4 w-4" />
+          <span>Home</span>
+        </NuxtLink>
+
         <button
-          v-else
           type="button"
           class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-          @click="authStore.openUpgradeModal()"
+          @click="joinModal.open()"
         >
-          <LucideIcon name="user" class="h-4 w-4" />
-          <span class="truncate max-w-[75px]">Account</span>
+          <LucideIcon name="qr-code" class="h-4 w-4" />
+          <span>Join</span>
+        </button>
+
+        <NuxtLink
+          to="/outings/new"
+          class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors"
+          :class="route.path === '/outings/new' ? 'text-primary font-semibold' : 'text-muted-foreground'"
+        >
+          <LucideIcon name="plus-circle" class="h-4 w-4" />
+          <span>New Outing</span>
+        </NuxtLink>
+
+        <button
+          type="button"
+          class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+          @click="authStore.openUpgradeModal('login')"
+        >
+          <LucideIcon name="log-in" class="h-4 w-4" />
+          <span>Sign In</span>
         </button>
       </div>
     </nav>

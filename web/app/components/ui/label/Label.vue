@@ -16,7 +16,7 @@ const props = defineProps<
     :for="props.for"
     :class="
       cn(
-        'text-xs font-semibold leading-none text-foreground peer-disabled:cursor-not-allowed peer-disabled:opacity-70',
+        'block text-xs font-semibold leading-none text-foreground peer-disabled:cursor-not-allowed peer-disabled:opacity-70',
         props.class,
       )
     "

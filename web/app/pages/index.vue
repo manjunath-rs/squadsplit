@@ -9,7 +9,7 @@ const router = useRouter()
 const toast = useToast()
 
 const joinCodeInput = ref('')
-const selectedCategoryFilter = ref<'all' | 'restaurant' | 'trip' | 'party' | 'outing'>('all')
+const selectedCategoryFilter = ref<'all' | 'restaurant' | 'trip'>('all')
 const selectedOwnershipFilter = ref<'all' | 'created' | 'joined'>(
   route.query.filter === 'created' ? 'created' : 'all',
 )
@@ -330,8 +330,6 @@ const categoryFilterOptions = [
   { value: 'all', label: 'All Types', icon: 'layers' },
   { value: 'restaurant', label: 'Dinner & Cafe', icon: 'utensils' },
   { value: 'trip', label: 'Trip & Vacation', icon: 'compass' },
-  { value: 'party', label: 'Party & Celebrations', icon: 'party-popper' },
-  { value: 'outing', label: 'General Outing', icon: 'map-pin' },
 ] as const
 
 const activeCategoryFilterOption = computed(
@@ -1064,31 +1062,18 @@ const activeOutingsCount = computed(() => {
             </div>
 
             <div class="space-y-3">
-              <!-- Row 1: Section Title & Primary Create Button -->
-              <div class="flex items-center justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-2 min-w-0">
-                  <h1 class="text-lg font-bold text-foreground">Your Outings &amp; Group Plans</h1>
-                  <Badge variant="secondary" class="text-xs">{{ filteredOutings.length }}</Badge>
-                  <Badge
-                    v-if="showOnlyActiveOutings"
-                    variant="success"
-                    class="text-[11px] cursor-pointer"
-                    @click="showOnlyActiveOutings = false"
-                  >
-                    Active Only ✕
-                  </Badge>
-                </div>
-
-                <Button
-                  to="/outings/new"
-                  variant="default"
-                  size="sm"
-                  icon="plus"
-                  class="font-semibold shrink-0"
+              <!-- Row 1: Section Title -->
+              <div class="flex flex-wrap items-center gap-2 min-w-0">
+                <h1 class="text-lg font-bold text-foreground">Your Outings &amp; Group Plans</h1>
+                <Badge variant="secondary" class="text-xs">{{ filteredOutings.length }}</Badge>
+                <Badge
+                  v-if="showOnlyActiveOutings"
+                  variant="success"
+                  class="text-[11px] cursor-pointer"
+                  @click="showOnlyActiveOutings = false"
                 >
-                  <span class="hidden sm:inline">Create Outing Plan</span>
-                  <span class="sm:hidden">New Plan</span>
-                </Button>
+                  Active Only ✕
+                </Badge>
               </div>
 
               <!-- Row 2: Balanced Filter Toolbar (Ownership left, Category right on desktop; stacked cleanly on mobile) -->

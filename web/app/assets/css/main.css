@@ -4,6 +4,7 @@
 
 /* SquadSplit Light Theme (Sage Surface & Pine/Emerald Brand) */
 :root {
+  color-scheme: light;
   --radius: 0.625rem;
   --surface: #f1f7f4;
   --ink: #123a31;
@@ -40,6 +41,7 @@
 
 /* SquadSplit Dark Theme (Layered Neutral Gray Shades) */
 .dark {
+  color-scheme: dark;
   --radius: 0.625rem;
   --border-muted-hex: #474f5c;
 
@@ -143,6 +145,16 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.75;
+    transition: opacity 150ms ease;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator:hover,
+  input[type="time"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
   }
 }
 

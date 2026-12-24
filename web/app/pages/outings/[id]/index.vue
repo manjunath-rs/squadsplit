@@ -1455,7 +1455,6 @@ function formatOutingDateRange(
                 <Input
                   v-model="rescheduleForm.eventDate"
                   type="date"
-                  icon="calendar"
                   class="w-full"
                   required
                 />
@@ -1466,7 +1465,6 @@ function formatOutingDateRange(
                 <Input
                   v-model="rescheduleForm.eventTime"
                   type="time"
-                  icon="clock"
                   class="w-full"
                 />
               </div>
@@ -1536,7 +1534,6 @@ function formatOutingDateRange(
                 <Input
                   v-model="rescheduleForm.eventDate"
                   type="date"
-                  icon="calendar"
                   class="w-full"
                   required
                 />
@@ -1547,7 +1544,6 @@ function formatOutingDateRange(
                 <Input
                   v-model="rescheduleForm.endDate"
                   type="date"
-                  icon="calendar-check"
                   :min="rescheduleForm.eventDate || undefined"
                   class="w-full"
                 />

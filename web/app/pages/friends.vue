@@ -164,15 +164,6 @@ function startOutingWithSelected() {
         >
           Plan with ★ Frequent Friends ({{ outingStore.starredFriends.length }})
         </Button>
-        <Button
-          to="/outings/new"
-          variant="default"
-          size="md"
-          icon="plus"
-          class="font-semibold"
-        >
-          New Outing Plan
-        </Button>
       </div>
     </div>
 

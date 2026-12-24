@@ -192,7 +192,7 @@ export const useOutingStore = defineStore('outing', () => {
 
   const recentPlacesByCategory = computed(() => {
     const extractForCategory = (
-      category: 'restaurant' | 'trip' | 'party' | 'outing',
+      category: 'restaurant' | 'trip',
       limit = 6,
     ): string[] => {
       const matching = outings.value
@@ -221,8 +221,6 @@ export const useOutingStore = defineStore('outing', () => {
     return {
       restaurant: extractForCategory('restaurant'),
       trip: extractForCategory('trip'),
-      party: extractForCategory('party'),
-      outing: extractForCategory('outing'),
     }
   })
 

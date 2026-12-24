@@ -5,6 +5,7 @@ import type { SessionUser } from '~/composables/useUserSession'
 export const useAuthStore = defineStore('auth', () => {
   const { loggedIn, user, fetch: refreshSession, setUser, clear } = useUserSession()
   const isAuthModalOpen = ref(false)
+  const authModalTab = ref<'login' | 'upgrade' | 'guest'>('login')
   const isSubmitting = ref(false)
 
   const isGuest = computed(() => loggedIn.value && user.value?.authProvider === 'guest')
@@ -110,7 +111,8 @@ export const useAuthStore = defineStore('auth', () => {
     await navigateTo('/', { replace: true })
   }
 
-  function openUpgradeModal() {
+  function openUpgradeModal(tab?: 'login' | 'upgrade' | 'guest') {
+    authModalTab.value = tab ?? (isGuest.value ? 'upgrade' : 'login')
     isAuthModalOpen.value = true
   }
 
@@ -120,6 +122,7 @@ export const useAuthStore = defineStore('auth', () => {
     isGuest,
     isFullAccount,
     isAuthModalOpen,
+    authModalTab,
     isSubmitting,
     refreshSession,
     syncAccount,
