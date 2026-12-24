@@ -1,21 +1,27 @@
 # SquadSplit Web (Nuxt 4 + Vue 3 + Pinia + Tailwind CSS v4)
 
-Browser web application for **SquadSplit**, built with **Nuxt 4**, **Vue 3**, **Pinia**, **Tailwind CSS v4**, and **TypeScript**.
+Browser web application for **SquadSplit**, built with **Nuxt 4**, **Vue 3**, **Pinia**, **Tailwind CSS v4**, **Reka UI**, and **TypeScript**.
 
 ## Folder Structure
 
 ```text
 web/
 ├── app/
-│   ├── assets/
-│   │   └── css/
-│   │       └── main.css # Tailwind CSS v4 entry (@import "tailwindcss") + @theme tokens
-│   ├── stores/
-│   │   └── invite.ts    # Auto-imported Pinia stores (`useInviteStore`, etc.)
-│   └── app.vue          # Root Vue entry (add pages/, components/, composables/, layouts/ here)
-├── nuxt.config.ts       # Nuxt config, @pinia/nuxt, @tailwindcss/vite, runtimeConfig, and @shared alias
-├── tsconfig.json        # Extends generated .nuxt/tsconfig.json
-├── .env.example         # Public API base URL template
+│   ├── assets/css/main.css      # Tailwind CSS v4 entry & theme tokens
+│   ├── components/              # AppHeader, NotificationBell, expense/, member/, poll/, settlement/, ui/
+│   ├── composables/             # useApi, useUserSession, useSplitCalculator, useToast
+│   ├── layouts/default.vue      # App shell with desktop footer & mobile bottom navigation
+│   ├── lib/utils.ts             # Class name helpers (`cn`)
+│   ├── pages/                   # Dashboard (`/`), `/outings/new`, `/outings/[id]`, `/join/[code]`, `/friends`, `/account`, `/login`
+│   ├── plugins/auth.ts          # Hydrates session from Express `/api/auth/me` on startup
+│   ├── stores/                  # Pinia stores (`auth`, `outing`, `notifications`)
+│   └── app.vue                  # Root Vue entry with `<NuxtLayout>`, `<NuxtPage>`, and `<Toaster>`
+├── public/favicon.svg           # Brand favicon
+├── shared/                      # Shared Zod schemas & pure client/server utilities (`~~/shared/*`)
+├── components.json              # shadcn-vue / Reka UI component registry config
+├── nuxt.config.ts               # Nuxt config, @nuxtjs/color-mode, @pinia/nuxt, @tailwindcss/vite, runtimeConfig, and @shared alias
+├── tsconfig.json                # Extends generated .nuxt/tsconfig.json
+├── .env.example                 # Public API base URL & Google OAuth toggle template
 └── package.json
 ```
 
@@ -25,7 +31,8 @@ From the repository root:
 
 ```bash
 npm run setup
-npm run web
+npm run backend   # Express 5 API on http://localhost:4000
+npm run web       # Nuxt 4 web app on http://localhost:3000
 ```
 
 Or inside `web/`:
@@ -43,6 +50,7 @@ The app runs at `http://localhost:3000` by default and calls the Express backend
 | Variable | Default | Description |
 | --- | --- | --- |
 | `NUXT_PUBLIC_API_BASE` | `http://localhost:4000/api` | Express API base URL (must include the `/api` suffix) |
+| `NUXT_PUBLIC_GOOGLE_AUTH_ENABLED` | `false` | Show Google OAuth sign-in buttons pointing to `${apiBase}/auth/google` |
 
 Keep all database credentials and secrets exclusively in `backend/.env`.
 
@@ -55,17 +63,10 @@ Run from `web/` (or via root orchestration scripts):
 | `npm run dev` | Start Nuxt development server (`http://localhost:3000`) |
 | `npm run typecheck` | Run `nuxt typecheck` (`vue-tsc`) |
 | `npm run build` | Build client, server, and Nitro bundles to `.output/` |
+| `npm run preview` | Preview the production build locally |
 
-## Shared API Client (`@shared/*`)
+## API & Session Integration
 
-`web/nuxt.config.ts` aliases `@shared` to the root `../shared` directory (separate from Nuxt 4's built-in `#shared` alias). Import API helpers and DTO types via:
-
-```ts
-import { previewInvite, type Outing } from '@shared/api'
-```
-
-Browser requests use cookie-based sessions (`credentials: 'include'`), so make sure `FRONTEND_URL` in `backend/.env` includes the web origin (default `http://localhost:3000`).
-
-## Deployment Notes
-
-Because `@shared` resolves to `../shared`, CI/Docker/cloud builds must include both `web/` and `shared/` from the repository root (not `web/` in isolation).
+- All API calls route through `apiFetch` in `app/composables/useApi.ts`, resolving `/api/*` paths against `runtimeConfig.public.apiBase`.
+- Browser requests send `credentials: 'include'` for HttpOnly `squadsplit_session` cookies, and SSR requests forward incoming `cookie` headers via `useRequestHeaders(['cookie'])`.
+- Ensure `FRONTEND_URL` in `backend/.env` includes the web origin (default `http://localhost:3000`).

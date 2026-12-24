@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="ss-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4F46E5" />
+      <stop offset="100%" stop-color="#312E81" />
+    </linearGradient>
+    <linearGradient id="ss-emerald" x1="24" y1="24" x2="50" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399" />
+      <stop offset="100%" stop-color="#10B981" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rich Indigo Squircle Background -->
+  <rect width="64" height="64" rx="16" fill="url(#ss-bg)" />
+
+  <!-- Top-Left Split Half (Crisp White) — Diagonal edge along x + y = 57 -->
+  <path
+    d="M14 21C14 17.134 17.134 14 21 14H40C42.2 14 43.3 16.65 41.75 18.2L18.2 41.75C16.65 43.3 14 42.2 14 40V21Z"
+    fill="#FFFFFF"
+  />
+
+  <!-- Bottom-Right Split Half (Vibrant Emerald) — Diagonal edge along x + y = 71 (Wide 10px split gap) -->
+  <path
+    d="M50 43C50 46.866 46.866 50 43 50H24C21.8 50 20.7 47.35 22.25 45.8L45.8 22.25C47.35 20.7 50 21.8 50 24V43Z"
+    fill="url(#ss-emerald)"
+  />
+</svg>

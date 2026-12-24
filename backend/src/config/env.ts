@@ -34,7 +34,7 @@ function resolveDatabaseUrl(): string {
   } catch {
     // Fallback to default local PostgreSQL URL
   }
-  return 'postgresql://postgres:adminuser@localhost:5432/outing_split'
+  return 'postgresql://postgres:adminuser@localhost:5432/squad-split'
 }
 
 const frontendOrigins = (process.env.FRONTEND_URL || 'http://localhost:3000')

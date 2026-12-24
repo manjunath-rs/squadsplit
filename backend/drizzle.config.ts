@@ -34,7 +34,7 @@ function getDatabaseUrl(): string {
   } catch {
     // Fallback if .env does not exist
   }
-  return 'postgresql://postgres:adminuser@localhost:5432/outing_split'
+  return 'postgresql://postgres:adminuser@localhost:5432/squad-split'
 }
 
 const dbUrl = getDatabaseUrl()

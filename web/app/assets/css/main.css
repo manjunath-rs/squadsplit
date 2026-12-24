@@ -1,9 +1,159 @@
 @import "tailwindcss";
 
-@theme {
+@custom-variant dark (&:is(.dark *));
+
+/* SquadSplit Light Theme (Sage Surface & Pine/Emerald Brand) */
+:root {
+  --radius: 0.625rem;
+  --surface: #f1f7f4;
+  --ink: #123a31;
+  --brand: #087455;
+  --brand-strong: #08654e;
+  --border-muted-hex: #91aca3;
+
+  --background: var(--surface);
+  --foreground: var(--ink);
+  --card: #ffffff;
+  --card-foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-strong: var(--brand-strong);
+  --primary-foreground: #ffffff;
+  --secondary: #e3eee9;
+  --secondary-foreground: var(--ink);
+  --muted: #e3eee9;
+  --muted-foreground: #46665d;
+  --accent: #dceae4;
+  --accent-foreground: var(--ink);
+  --destructive: #e11d48;
+  --destructive-foreground: #ffffff;
+  --border: color-mix(in srgb, var(--border-muted-hex) 50%, #ffffff);
+  --input: var(--border-muted-hex);
+  --ring: var(--brand);
+
+  --success: var(--brand);
+  --warning: #d97706;
+  --dimmed-foreground: #66837a;
+  --inverted-foreground: #ffffff;
+}
+
+/* Shadcn UI Dark Theme (Clean Zinc 950 & Indigo 500) */
+.dark {
+  --radius: 0.625rem;
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #121215;
+  --card-foreground: #fafafa;
+  --popover: #121215;
+  --popover-foreground: #fafafa;
+  --primary: #6366f1;
+  --primary-strong: #4f46e5;
+  --primary-foreground: #ffffff;
+  --secondary: #1e1e24;
+  --secondary-foreground: #fafafa;
+  --muted: #18181b;
+  --muted-foreground: #a1a1aa;
+  --accent: #1f1f26;
+  --accent-foreground: #fafafa;
+  --destructive: #f43f5e;
+  --destructive-foreground: #ffffff;
+  --border: #27272a;
+  --input: #27272a;
+  --ring: #6366f1;
+
+  --success: #10b981;
+  --warning: #f59e0b;
+  --dimmed-foreground: #71717a;
+  --inverted-foreground: #09090b;
+}
+
+@theme inline {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* Brand Palette Tokens */
   --color-surface: #f1f7f4;
   --color-ink: #123a31;
   --color-brand: #087455;
   --color-brand-strong: #08654e;
   --color-border-muted: #91aca3;
+
+  /* Standard Shadcn Color Tokens */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Semantic Status & Surface Tokens */
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--destructive);
+  --color-default: var(--background);
+  --color-elevated: var(--card);
+  --color-accented: var(--accent);
+  --color-highlighted: var(--foreground);
+  --color-dimmed: var(--dimmed-foreground);
+  --color-inverted: var(--inverted-foreground);
+
+  --background-color-default: var(--background);
+  --background-color-elevated: var(--card);
+  --background-color-accented: var(--accent);
+  --background-color-muted: var(--muted);
+
+  --text-color-default: var(--foreground);
+  --text-color-highlighted: var(--foreground);
+  --text-color-muted: var(--muted-foreground);
+  --text-color-dimmed: var(--dimmed-foreground);
+  --text-color-inverted: var(--inverted-foreground);
+
+  --border-color-default: var(--border);
+  --border-color-muted: var(--border-muted-hex);
+  --border-color-accented: var(--accent);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}
+
+/* Custom smooth dark/light scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-foreground);
 }
