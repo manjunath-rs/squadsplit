@@ -4,7 +4,7 @@ const route = useRoute()
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col bg-background text-foreground pb-16 md:pb-0">
+  <div class="min-h-screen flex flex-col bg-background bg-logo-texture text-foreground pb-16 md:pb-0">
     <AppHeader />
 
     <main class="flex-1">

@@ -179,7 +179,8 @@ async function handleLogout() {
 </script>
 
 <template>
-  <header class="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-md">
+  <header class="sticky top-0 z-40 border-b border-border bg-card/90 backdrop-blur-md">
+    <div class="h-[3px] w-full bg-gradient-to-r from-logo-blue-deep via-logo-blue to-brand" />
     <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex h-14 items-center justify-between gap-4">
       <!-- Left: Brand Logo & Main Nav -->
       <div class="flex items-center gap-6">

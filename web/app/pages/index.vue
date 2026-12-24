@@ -565,7 +565,7 @@ const activeOutingsCount = computed(() => {
         <div class="lg:col-span-5">
           <Card class="overflow-hidden border-primary/30 shadow-md">
             <!-- Top Demo Switcher Header -->
-            <div class="bg-secondary/70 border-b border-border px-4 py-3 flex items-center justify-between gap-2">
+            <div class="bg-logo-panel-texture border-b border-logo-blue/20 px-4 py-3 flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5">
                 <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
                 <span class="text-xs font-bold text-foreground">Interactive Split Preview</span>
@@ -841,10 +841,10 @@ const activeOutingsCount = computed(() => {
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
             <!-- Widget 1: My Outings (Shows All Outings) -->
             <Card
-              class="p-3 sm:p-4 flex items-center justify-between gap-2 transition-all cursor-pointer"
+              class="p-3 sm:p-4 flex items-center justify-between gap-2 bg-card transition-all cursor-pointer"
               :class="
                 !showOnlyActiveOutings && selectedCategoryFilter === 'all' && selectedOwnershipFilter === 'all'
-                  ? 'border-primary/40 bg-primary/[0.03]'
+                  ? 'border-primary/40'
                   : 'hover:border-primary/40'
               "
               @click="handleSelectAllOutingsWidget"
@@ -899,7 +899,7 @@ const activeOutingsCount = computed(() => {
             </Card>
 
             <!-- Widget 3: Total Tracked Spend (Read-Only Summary) -->
-            <Card class="p-3 sm:p-4 flex items-center justify-between gap-2 bg-secondary/25">
+            <Card class="p-3 sm:p-4 flex items-center justify-between gap-2 bg-card">
               <div class="space-y-0.5 min-w-0">
                 <p class="text-[11px] sm:text-xs font-medium text-muted-foreground truncate">
                   Total Tracked Spend
