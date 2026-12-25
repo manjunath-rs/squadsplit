@@ -12,7 +12,7 @@ export default defineNuxtConfig({
     head: {
       title: 'SquadSplit — Dinners, Trips & Smart Bill Splitting',
       link: [
-        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg?v=2' },
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg?v=5' },
       ],
     },
   },

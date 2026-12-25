@@ -92,7 +92,7 @@ const categoryMeta: Record<string, { label: string; icon: string; color: string 
   food: { label: 'Food & Dining', icon: 'utensils', color: 'bg-amber-500/15 text-amber-500 dark:text-amber-400 border border-amber-500/25' },
   drinks: { label: 'Drinks & Bar', icon: 'wine', color: 'bg-purple-500/15 text-purple-500 dark:text-purple-400 border border-purple-500/25' },
   travel: { label: 'Travel & Cab', icon: 'car', color: 'bg-sky-500/15 text-sky-500 dark:text-sky-400 border border-sky-500/25' },
-  stay: { label: 'Stay & Hotel', icon: 'bed-double', color: 'bg-indigo-500/15 text-indigo-500 dark:text-indigo-400 border border-indigo-500/25' },
+  stay: { label: 'Stay & Hotel', icon: 'bed-double', color: 'bg-teal-500/15 text-teal-600 dark:text-teal-400 border border-teal-500/25' },
   tickets: { label: 'Tickets & Entry', icon: 'ticket', color: 'bg-rose-500/15 text-rose-500 dark:text-rose-400 border border-rose-500/25' },
   misc: { label: 'Misc', icon: 'receipt', color: 'bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 border border-emerald-500/25' },
 }

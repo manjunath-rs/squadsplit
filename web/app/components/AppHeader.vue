@@ -220,24 +220,11 @@ async function handleLogout() {
 
 <template>
   <header class="sticky top-0 z-40 border-b border-border bg-card/90 backdrop-blur-md">
-    <div class="h-[3px] w-full bg-gradient-to-r from-logo-blue-deep via-logo-blue to-brand" />
+    <div class="h-[3px] w-full bg-gradient-to-r from-ink via-brand to-emerald-400" />
     <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex h-14 items-center justify-between gap-4">
       <!-- Left: Brand Logo Only -->
-      <NuxtLink to="/" class="flex items-center gap-2.5 group shrink-0">
-        <img
-          src="/favicon.svg?v=2"
-          alt="SquadSplit logo"
-          class="h-8 w-8 rounded-xl shadow-xs ring-1 ring-primary/20 shrink-0 group-hover:scale-105 transition-transform"
-        />
-        <div class="flex items-baseline tracking-tight text-lg leading-none select-none">
-          <span class="font-extrabold text-foreground">Squad</span>
-          <span
-            class="font-black bg-gradient-to-r from-primary via-indigo-500 to-emerald-500 bg-clip-text text-transparent"
-          >
-            Split
-          </span>
-          <span class="ml-0.5 inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
-        </div>
+      <NuxtLink to="/" class="flex items-center group shrink-0">
+        <AppLogo size="md" />
       </NuxtLink>
 
       <!-- Right Actions: Theme, Primary Action, Notifications & Avatar Dropdown -->

@@ -1597,7 +1597,7 @@ function formatOutingDateRange(
               <input
                 v-model="syncTitleWithNewDate"
                 type="checkbox"
-                class="h-4 w-4 accent-indigo-600 rounded cursor-pointer"
+                class="h-4 w-4 accent-primary rounded cursor-pointer"
                 @click.stop
               />
             </div>

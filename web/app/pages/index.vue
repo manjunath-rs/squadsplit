@@ -589,7 +589,7 @@ const activeOutingsCount = computed(() => {
         <div class="lg:col-span-5">
           <Card class="overflow-hidden border-primary/30 shadow-md">
             <!-- Top Demo Switcher Header -->
-            <div class="bg-logo-panel-texture border-b border-logo-blue/20 px-4 py-3 flex items-center justify-between gap-2">
+            <div class="bg-logo-panel-texture border-b border-brand/20 px-4 py-3 flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5">
                 <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
                 <span class="text-xs font-bold text-foreground">Interactive Split Preview</span>
@@ -962,7 +962,7 @@ const activeOutingsCount = computed(() => {
                   <LucideIcon name="arrow-right" class="w-2.5 h-2.5 group-hover:translate-x-0.5 transition-transform" />
                 </p>
               </div>
-              <div class="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+              <div class="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400">
                 <LucideIcon name="users" class="h-4 w-4 sm:h-5 sm:w-5" />
               </div>
             </Card>

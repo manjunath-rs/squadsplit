@@ -16,9 +16,7 @@ watchEffect(() => {
   <div class="mx-auto w-full max-w-md px-4 sm:px-6 py-12 sm:py-20">
     <Card>
       <CardHeader class="flex flex-row items-center gap-3">
-        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-          <LucideIcon name="receipt" class="h-5 w-5" />
-        </div>
+        <AppLogo icon-only size="lg" />
         <div>
           <CardTitle class="text-lg font-bold">Welcome to SquadSplit</CardTitle>
           <CardDescription>

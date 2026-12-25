@@ -1,27 +1,57 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
     <linearGradient id="ss-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#4F46E5" />
-      <stop offset="100%" stop-color="#312E81" />
+      <stop offset="0%" stop-color="#123A31" />
+      <stop offset="100%" stop-color="#0A2620" />
     </linearGradient>
-    <linearGradient id="ss-emerald" x1="24" y1="24" x2="50" y2="50" gradientUnits="userSpaceOnUse">
+    <linearGradient id="ss-emerald" x1="22" y1="22" x2="52" y2="52" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#34D399" />
-      <stop offset="100%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#087455" />
     </linearGradient>
   </defs>
 
-  <!-- Rich Indigo Squircle Background -->
-  <rect width="64" height="64" rx="16" fill="url(#ss-bg)" />
+  <!-- Deep Pine Square Background -->
+  <rect width="64" height="64" fill="url(#ss-bg)" />
+  <rect
+    x="0.75"
+    y="0.75"
+    width="62.5"
+    height="62.5"
+    stroke="#FFFFFF"
+    stroke-opacity="0.14"
+    stroke-width="1.5"
+  />
 
-  <!-- Top-Left Split Half (Crisp White) — Diagonal edge along x + y = 57 -->
+  <!-- Top-Left Split Receipt Half (Crisp White) — Diagonal cut along x + y = 60.3 -->
   <path
-    d="M14 21C14 17.134 17.134 14 21 14H40C42.2 14 43.3 16.65 41.75 18.2L18.2 41.75C16.65 43.3 14 42.2 14 40V21Z"
+    d="M13 17C13 14.239 15.239 12 18 12H44.2C45.98 12 46.88 14.15 45.62 15.41L15.41 45.62C14.15 46.88 13 45.98 13 44.2V17Z"
     fill="#FFFFFF"
   />
 
-  <!-- Bottom-Right Split Half (Vibrant Emerald) — Diagonal edge along x + y = 71 (Wide 10px split gap) -->
+  <!-- Friend 1 Avatar + Bill Lines on Top-Left Receipt -->
+  <circle cx="22.5" cy="20" r="3" fill="#123A31" />
   <path
-    d="M50 43C50 46.866 46.866 50 43 50H24C21.8 50 20.7 47.35 22.25 45.8L45.8 22.25C47.35 20.7 50 21.8 50 24V43Z"
+    d="M17.5 27.2C17.5 24.7 19.7 23.3 22.5 23.3C25.3 23.3 27.5 24.7 27.5 27.2"
+    stroke="#123A31"
+    stroke-width="2.4"
+    stroke-linecap="round"
+  />
+  <rect x="29.5" y="17.8" width="7.8" height="2.6" rx="1.3" fill="#123A31" fill-opacity="0.28" />
+  <rect x="29.5" y="22.4" width="4.6" height="2.6" rx="1.3" fill="#087455" fill-opacity="0.78" />
+
+  <!-- Bottom-Right Split Receipt Half (Vibrant Emerald) — Diagonal cut along x + y = 68.2 + Receipt Teeth -->
+  <path
+    d="M51 22.2V50.2L47.6 47.8L44.2 50.8L40.8 47.8L37.4 50.8L34 47.8L30.6 50.8L27.2 47.8L23 50.8C20.9 51.6 19.1 49.4 20.6 47.9L47.9 20.6C49.4 19.1 51 20.1 51 22.2Z"
     fill="url(#ss-emerald)"
   />
+
+  <!-- Friend 2 Avatar + Share Bar on Bottom-Right Receipt -->
+  <circle cx="42.5" cy="35.5" r="3" fill="#FFFFFF" />
+  <path
+    d="M37.5 42.7C37.5 40.2 39.7 38.8 42.5 38.8C45.3 38.8 47.5 40.2 47.5 42.7"
+    stroke="#FFFFFF"
+    stroke-width="2.4"
+    stroke-linecap="round"
+  />
+  <rect x="29.2" y="40.6" width="5.6" height="2.6" rx="1.3" fill="#FFFFFF" fill-opacity="0.88" />
 </svg>

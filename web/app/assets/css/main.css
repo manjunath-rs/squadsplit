@@ -51,8 +51,8 @@
   --card-foreground: #f3f4f6;
   --popover: #252930;
   --popover-foreground: #f3f4f6;
-  --primary: #6366f1;
-  --primary-strong: #4f46e5;
+  --primary: #10b981;
+  --primary-strong: #059669;
   --primary-foreground: #ffffff;
   --secondary: #2f343d;
   --secondary-foreground: #f3f4f6;
@@ -64,7 +64,7 @@
   --destructive-foreground: #ffffff;
   --border: #3a404a;
   --input: #474f5c;
-  --ring: #6366f1;
+  --ring: #34d399;
 
   --success: #10b981;
   --warning: #f59e0b;
@@ -87,8 +87,6 @@
   --color-brand: #087455;
   --color-brand-strong: #08654e;
   --color-border-muted: #91aca3;
-  --color-logo-blue: #4f46e5;
-  --color-logo-blue-deep: #312e81;
 
   /* Standard Shadcn Color Tokens */
   --color-background: var(--background);
@@ -158,16 +156,16 @@
   }
 }
 
-/* Logo-blue diagonal split page & panel textures */
+/* Pine & emerald diagonal split page & panel textures */
 .bg-logo-texture {
   background-color: var(--background);
   background-image:
-    radial-gradient(circle at 12% 0%, rgba(79, 70, 229, 0.11) 0%, transparent 42%),
-    radial-gradient(circle at 92% 18%, rgba(49, 46, 129, 0.07) 0%, transparent 38%),
+    radial-gradient(circle at 12% 0%, rgba(8, 116, 85, 0.1) 0%, transparent 42%),
+    radial-gradient(circle at 92% 18%, rgba(18, 58, 49, 0.07) 0%, transparent 38%),
     repeating-linear-gradient(
       -45deg,
-      rgba(79, 70, 229, 0.035) 0px,
-      rgba(79, 70, 229, 0.035) 1px,
+      rgba(18, 58, 49, 0.035) 0px,
+      rgba(18, 58, 49, 0.035) 1px,
       transparent 1px,
       transparent 14px
     );
@@ -175,12 +173,12 @@
 
 .dark .bg-logo-texture {
   background-image:
-    radial-gradient(circle at 12% 0%, rgba(79, 70, 229, 0.14) 0%, transparent 40%),
-    radial-gradient(circle at 92% 18%, rgba(49, 46, 129, 0.1) 0%, transparent 36%),
+    radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.11) 0%, transparent 40%),
+    radial-gradient(circle at 92% 18%, rgba(8, 116, 85, 0.09) 0%, transparent 36%),
     repeating-linear-gradient(
       -45deg,
-      rgba(99, 102, 241, 0.045) 0px,
-      rgba(99, 102, 241, 0.045) 1px,
+      rgba(52, 211, 153, 0.04) 0px,
+      rgba(52, 211, 153, 0.04) 1px,
       transparent 1px,
       transparent 14px
     );
@@ -188,11 +186,11 @@
 
 .bg-logo-panel-texture {
   background-image:
-    linear-gradient(135deg, rgba(79, 70, 229, 0.09) 0%, rgba(49, 46, 129, 0.03) 55%, rgba(8, 116, 85, 0.05) 100%),
+    linear-gradient(135deg, rgba(18, 58, 49, 0.08) 0%, rgba(8, 116, 85, 0.06) 55%, rgba(52, 211, 153, 0.06) 100%),
     repeating-linear-gradient(
       -45deg,
-      rgba(79, 70, 229, 0.05) 0px,
-      rgba(79, 70, 229, 0.05) 1px,
+      rgba(18, 58, 49, 0.045) 0px,
+      rgba(18, 58, 49, 0.045) 1px,
       transparent 1px,
       transparent 10px
     );
@@ -200,11 +198,11 @@
 
 .dark .bg-logo-panel-texture {
   background-image:
-    linear-gradient(135deg, rgba(79, 70, 229, 0.16) 0%, rgba(49, 46, 129, 0.08) 55%, rgba(16, 185, 129, 0.06) 100%),
+    linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(8, 116, 85, 0.09) 55%, rgba(18, 58, 49, 0.1) 100%),
     repeating-linear-gradient(
       -45deg,
-      rgba(99, 102, 241, 0.07) 0px,
-      rgba(99, 102, 241, 0.07) 1px,
+      rgba(52, 211, 153, 0.06) 0px,
+      rgba(52, 211, 153, 0.06) 1px,
       transparent 1px,
       transparent 10px
     );

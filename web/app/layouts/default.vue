@@ -16,10 +16,7 @@ const route = useRoute()
     <footer class="hidden md:block border-t border-border bg-card py-4 mt-12">
       <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center justify-between text-xs text-muted-foreground">
         <div class="flex items-center gap-2">
-          <img src="/favicon.svg?v=2" alt="SquadSplit" class="h-5 w-5 rounded-md" />
-          <span class="tracking-tight text-sm leading-none">
-            <strong class="font-extrabold text-foreground">Squad</strong><strong class="font-black bg-gradient-to-r from-primary to-emerald-500 bg-clip-text text-transparent">Split</strong>
-          </span>
+          <AppLogo size="sm" />
           <span>•</span>
           <span>Squad dinners, trips &amp; smart bill splitting</span>
         </div>
