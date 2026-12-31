@@ -53,12 +53,12 @@ GitHub Actions workflows in `.github/workflows/` automate validation, release PR
 | `.github/workflows/promote-dev-to-main.yml` | Push to `dev` | Validates `dev` and auto-creates/updates the `🚀 Release: Promote dev to main` PR |
 | `.github/workflows/db-migrate.yml` | DB changes on `main` (or manual) | Runs `npm run db:push:ci` against the `production` environment's `DATABASE_URL` |
 
-For **Hostinger Business Web Hosting** (GitHub OAuth auto-deploy on `main`):
+For **Hostinger Business Web Hosting** (GitHub OAuth auto-deploy on `main`, root directory empty, Node.js 22):
 
-| App | Build Command | Start Command |
-| --- | --- | --- |
-| **API** (`apps/api`) | `npm run build:api` | `npm run start:api` |
-| **Web** (`apps/web`) | `npm run build:web` | `npm run start:web` |
+| App | Framework | Build Script | Output Directory | Entry File |
+| --- | --- | --- | --- | --- |
+| **API** (`apps/api`) | `Express` | `build:api` (`npm run build:api`) | *(none)* | `apps/api/dist/index.js` |
+| **Web** (`apps/web`) | `Nuxt` | `build:web` (`npm run build:web`) | `apps/web/.output` | `server/index.mjs` |
 
 ## Documentation
 

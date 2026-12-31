@@ -186,42 +186,38 @@
   box-shadow: var(--matte-inset-shadow);
 }
 
-/* Effective matte background texture: micro-grain + fine dot-matrix + soft ambient washes */
+/* Clean matte background texture: subtle micro-grain + soft ambient washes */
 .bg-logo-texture {
   background-color: var(--background);
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E"),
-    radial-gradient(rgba(22, 43, 39, 0.095) 1px, transparent 1px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E"),
     radial-gradient(ellipse 70% 45% at 18% 0%, rgba(21, 107, 90, 0.09) 0%, transparent 62%),
     radial-gradient(ellipse 55% 40% at 88% 14%, rgba(194, 109, 16, 0.045) 0%, transparent 58%);
-  background-size: 160px 160px, 22px 22px, 100% 100%, 100% 100%;
-  background-position: 0 0, 0 0, 0 0, 0 0;
+  background-size: 160px 160px, 100% 100%, 100% 100%;
+  background-position: 0 0, 0 0, 0 0;
 }
 
 .dark .bg-logo-texture {
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E"),
-    radial-gradient(rgba(148, 163, 184, 0.115) 1px, transparent 1px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.065'/%3E%3C/svg%3E"),
     radial-gradient(ellipse 70% 45% at 18% 0%, rgba(46, 168, 151, 0.11) 0%, transparent 60%),
     radial-gradient(ellipse 55% 40% at 88% 14%, rgba(21, 107, 90, 0.085) 0%, transparent 58%);
-  background-size: 160px 160px, 22px 22px, 100% 100%, 100% 100%;
-  background-position: 0 0, 0 0, 0 0, 0 0;
+  background-size: 160px 160px, 100% 100%, 100% 100%;
+  background-position: 0 0, 0 0, 0 0;
 }
 
 .bg-logo-panel-texture {
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E"),
-    radial-gradient(rgba(21, 107, 90, 0.14) 1px, transparent 1px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"),
     linear-gradient(135deg, rgba(21, 107, 90, 0.075) 0%, rgba(22, 43, 39, 0.025) 100%);
-  background-size: 120px 120px, 14px 14px, 100% 100%;
+  background-size: 120px 120px, 100% 100%;
 }
 
 .dark .bg-logo-panel-texture {
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.075'/%3E%3C/svg%3E"),
-    radial-gradient(rgba(66, 187, 169, 0.16) 1px, transparent 1px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E"),
     linear-gradient(135deg, rgba(46, 168, 151, 0.13) 0%, rgba(25, 28, 32, 0.1) 100%);
-  background-size: 120px 120px, 14px 14px, 100% 100%;
+  background-size: 120px 120px, 100% 100%;
 }
 
 /* Custom smooth dark/light scrollbar */
