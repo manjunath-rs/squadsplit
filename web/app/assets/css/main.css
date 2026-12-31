@@ -2,76 +2,86 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* SquadSplit Light Theme (Crisp Neutral Surface & Deep Pine-Teal Brand) */
+/* SquadSplit Light Theme (Matte Paper Surface & Velvety Pine-Teal Brand) */
 :root {
   color-scheme: light;
   --radius: 0.625rem;
-  --surface: #f7f9f8;
-  --ink: #112824;
-  --brand: #0a6e5b;
-  --brand-strong: #075748;
-  --border-muted-hex: #c4d1cd;
+  --surface: #f2f5f4;
+  --ink: #162b27;
+  --brand: #156b5a;
+  --brand-strong: #105648;
+  --border-muted-hex: #bfc9c6;
 
   --background: var(--surface);
   --foreground: var(--ink);
-  --card: #ffffff;
+  --card: #fafcfb;
   --card-foreground: var(--ink);
-  --popover: #ffffff;
+  --popover: #fafcfb;
   --popover-foreground: var(--ink);
   --primary: var(--brand);
   --primary-strong: var(--brand-strong);
-  --primary-foreground: #ffffff;
-  --secondary: #eef3f1;
+  --primary-foreground: #f8fbfa;
+  --secondary: #e8eeec;
   --secondary-foreground: var(--ink);
-  --muted: #eef3f1;
-  --muted-foreground: #526460;
-  --accent: #e5eeeb;
+  --muted: #e9efed;
+  --muted-foreground: #556662;
+  --accent: #dfe7e4;
   --accent-foreground: var(--ink);
-  --destructive: #e11d48;
+  --destructive: #c92a4a;
   --destructive-foreground: #ffffff;
-  --border: #dfe7e4;
+  --border: #d7e0dd;
   --input: var(--border-muted-hex);
   --ring: var(--brand);
 
-  /* Distinct positive-money / settled semantic green */
-  --success: #15803d;
-  --warning: #d97706;
-  --dimmed-foreground: #6b7d78;
-  --inverted-foreground: #ffffff;
+  /* Matte elevation & tactile depth tokens */
+  --matte-shadow: 0 1px 2px rgba(22, 43, 39, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --matte-elevated-shadow: 0 10px 28px -10px rgba(22, 43, 39, 0.16), 0 2px 6px -2px rgba(22, 43, 39, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --matte-inset-shadow: inset 0 1px 2px rgba(22, 43, 39, 0.055);
+
+  /* Distinct positive-money / settled matte green */
+  --success: #1e7a48;
+  --warning: #c26d10;
+  --dimmed-foreground: #6c7c78;
+  --inverted-foreground: #fafcfb;
 }
 
-/* SquadSplit Dark Theme (Layered Neutral Charcoal & High-Contrast Pine-Teal Brand) */
+/* SquadSplit Dark Theme (Anodized Matte Charcoal & Velvety Seafoam-Teal Brand) */
 .dark {
   color-scheme: dark;
   --radius: 0.625rem;
-  --border-muted-hex: #474f5c;
+  --border-muted-hex: #414854;
 
-  --background: #1c1f24;
-  --foreground: #f3f4f6;
-  --card: #252930;
-  --card-foreground: #f3f4f6;
-  --popover: #252930;
-  --popover-foreground: #f3f4f6;
-  --primary: #14b8a6;
-  --primary-strong: #2dd4bf;
-  --primary-foreground: #042f2e;
-  --secondary: #2f343d;
-  --secondary-foreground: #f3f4f6;
-  --muted: #2a2f37;
-  --muted-foreground: #9ca3af;
-  --accent: #323842;
-  --accent-foreground: #f9fafb;
-  --destructive: #f43f5e;
+  --background: #191c20;
+  --foreground: #eceff2;
+  --card: #21252b;
+  --card-foreground: #eceff2;
+  --popover: #23272e;
+  --popover-foreground: #eceff2;
+  --primary: #2ea897;
+  --primary-strong: #42bba9;
+  --primary-foreground: #072420;
+  --secondary: #2a2f37;
+  --secondary-foreground: #eceff2;
+  --muted: #262b32;
+  --muted-foreground: #949da8;
+  --accent: #2e343d;
+  --accent-foreground: #f3f5f7;
+  --destructive: #dc4c64;
   --destructive-foreground: #ffffff;
-  --border: #3a404a;
-  --input: #474f5c;
-  --ring: #2dd4bf;
+  --border: #323842;
+  --input: #414854;
+  --ring: #42bba9;
 
-  /* Distinct positive-money / settled semantic green */
-  --success: #22c55e;
-  --warning: #f59e0b;
-  --dimmed-foreground: #6b7280;
-  --inverted-foreground: #1c1f24;
+  /* Anodized matte elevation tokens (low-glare, no specular gloss) */
+  --matte-shadow: 0 1px 2px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  --matte-elevated-shadow: 0 14px 34px -10px rgba(0, 0, 0, 0.55), 0 2px 8px -2px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  --matte-inset-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.26);
+
+  /* Distinct positive-money / settled matte green */
+  --success: #34a867;
+  --warning: #d99226;
+  --dimmed-foreground: #6e7784;
+  --inverted-foreground: #191c20;
 }
 
 @theme inline {
@@ -84,11 +94,11 @@
   --radius-xl: calc(var(--radius) + 4px);
 
   /* Brand Palette Tokens */
-  --color-surface: #f7f9f8;
-  --color-ink: #112824;
-  --color-brand: #0a6e5b;
-  --color-brand-strong: #075748;
-  --color-border-muted: #c4d1cd;
+  --color-surface: #f2f5f4;
+  --color-ink: #162b27;
+  --color-brand: #156b5a;
+  --color-brand-strong: #105648;
+  --color-border-muted: #bfc9c6;
 
   /* Standard Shadcn Color Tokens */
   --color-background: var(--background);
@@ -158,56 +168,50 @@
   }
 }
 
-/* Subtle pine-teal diagonal split page & panel textures */
+/* Matte tactile surface elevation helpers */
+.matte-card {
+  box-shadow: var(--matte-shadow);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(22, 43, 39, 0.012) 100%);
+}
+
+.dark .matte-card {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.022) 0%, rgba(0, 0, 0, 0.06) 100%);
+}
+
+.matte-elevated {
+  box-shadow: var(--matte-elevated-shadow);
+}
+
+.matte-input {
+  box-shadow: var(--matte-inset-shadow);
+}
+
+/* Fine matte paper / anodized micro-grain page & panel textures */
 .bg-logo-texture {
   background-color: var(--background);
   background-image:
-    radial-gradient(circle at 12% 0%, rgba(10, 110, 91, 0.055) 0%, transparent 40%),
-    radial-gradient(circle at 92% 18%, rgba(17, 40, 36, 0.035) 0%, transparent 36%),
-    repeating-linear-gradient(
-      -45deg,
-      rgba(17, 40, 36, 0.018) 0px,
-      rgba(17, 40, 36, 0.018) 1px,
-      transparent 1px,
-      transparent 16px
-    );
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 18% 0%, rgba(21, 107, 90, 0.045) 0%, transparent 45%),
+    radial-gradient(circle at 86% 16%, rgba(22, 43, 39, 0.028) 0%, transparent 42%);
 }
 
 .dark .bg-logo-texture {
   background-image:
-    radial-gradient(circle at 12% 0%, rgba(20, 184, 166, 0.09) 0%, transparent 40%),
-    radial-gradient(circle at 92% 18%, rgba(10, 110, 91, 0.07) 0%, transparent 36%),
-    repeating-linear-gradient(
-      -45deg,
-      rgba(45, 212, 191, 0.03) 0px,
-      rgba(45, 212, 191, 0.03) 1px,
-      transparent 1px,
-      transparent 16px
-    );
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.042'/%3E%3C/svg%3E"),
+    radial-gradient(circle at 18% 0%, rgba(46, 168, 151, 0.065) 0%, transparent 44%),
+    radial-gradient(circle at 86% 16%, rgba(21, 107, 90, 0.05) 0%, transparent 40%);
 }
 
 .bg-logo-panel-texture {
   background-image:
-    linear-gradient(135deg, rgba(17, 40, 36, 0.05) 0%, rgba(10, 110, 91, 0.05) 55%, rgba(20, 184, 166, 0.04) 100%),
-    repeating-linear-gradient(
-      -45deg,
-      rgba(17, 40, 36, 0.03) 0px,
-      rgba(17, 40, 36, 0.03) 1px,
-      transparent 1px,
-      transparent 12px
-    );
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, rgba(21, 107, 90, 0.055) 0%, rgba(22, 43, 39, 0.02) 100%);
 }
 
 .dark .bg-logo-panel-texture {
   background-image:
-    linear-gradient(135deg, rgba(20, 184, 166, 0.12) 0%, rgba(10, 110, 91, 0.08) 55%, rgba(17, 40, 36, 0.1) 100%),
-    repeating-linear-gradient(
-      -45deg,
-      rgba(45, 212, 191, 0.05) 0px,
-      rgba(45, 212, 191, 0.05) 1px,
-      transparent 1px,
-      transparent 12px
-    );
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, rgba(46, 168, 151, 0.09) 0%, rgba(25, 28, 32, 0.08) 100%);
 }
 
 /* Custom smooth dark/light scrollbar */

@@ -38,7 +38,7 @@ const modelValue = useVModel(props, 'modelValue', emits, {
       v-model="modelValue"
       :class="
         cn(
-          'flex h-9 w-full rounded-lg border border-input bg-card py-1 text-sm text-foreground shadow-2xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
+          'flex h-9 w-full rounded-lg border border-input bg-background/70 matte-input py-1 text-sm text-foreground transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
           icon ? 'pl-9' : 'pl-3',
           $slots.trailing ? 'pr-9' : 'pr-3',
           props.size === 'xs' && 'h-7 text-xs rounded-md',
@@ -57,7 +57,7 @@ const modelValue = useVModel(props, 'modelValue', emits, {
     v-model="modelValue"
     :class="
       cn(
-        'flex h-9 w-full rounded-lg border border-input bg-card px-3 py-1 text-sm text-foreground shadow-2xs transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
+        'flex h-9 w-full rounded-lg border border-input bg-background/70 matte-input px-3 py-1 text-sm text-foreground transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
         props.size === 'xs' && 'h-7 px-2.5 text-xs rounded-md',
         props.size === 'sm' && 'h-8 px-2.5 text-xs rounded-lg',
         props.size === 'lg' && 'h-10 px-4 text-sm rounded-lg',

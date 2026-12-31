@@ -219,8 +219,8 @@ async function handleLogout() {
 </script>
 
 <template>
-  <header class="sticky top-0 z-40 border-b border-border bg-card/90 backdrop-blur-md">
-    <div class="h-[3px] w-full bg-gradient-to-r from-ink from-5% via-emerald-400 via-50% to-ink to-95% dark:from-background dark:via-teal-300 dark:to-background" />
+  <header class="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-sm">
+    <div class="h-[3px] w-full bg-gradient-to-r from-ink from-5% via-teal-500/85 via-50% to-ink to-95% dark:from-background dark:via-teal-400/80 dark:to-background" />
     <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex h-14 items-center justify-between gap-4">
       <!-- Left: Brand Logo Only -->
       <NuxtLink to="/" class="flex items-center group shrink-0">
