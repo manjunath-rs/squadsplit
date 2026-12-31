@@ -47,13 +47,7 @@ Run Expo CLI commands inside `apps/mobile/`.
 
 | Document | Contents |
 | --- | --- |
-| [docs/TECHSTACK.md](docs/TECHSTACK.md) | Languages, frameworks, libraries, and tooling versions across all workspaces |
-| [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) | Phased implementation roadmap and progress checklist |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System topology, MVC layout, dual-transport auth, split engine, and 12-table PostgreSQL schema |
-| [docs/API.md](docs/API.md) | Complete REST API endpoint reference |
 | [apps/api/README.md](apps/api/README.md) | Express 5 + Drizzle ORM backend setup, scripts, and endpoints |
 | [apps/web/README.md](apps/web/README.md) | Nuxt 4 + Vue 3 web client setup, env vars, and deployment notes |
 | [apps/mobile/README.md](apps/mobile/README.md) | Expo SDK 58 + React Native setup, emulator/LAN URLs, and EAS notes |
 | [packages/shared/README.md](packages/shared/README.md) | `@squadsplit/shared` workspace package rules and exports |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Setup, conventions, and pre-PR verification checklist |
-| [AGENTS.md](AGENTS.md) | AI coding agent guidelines for this repository |
