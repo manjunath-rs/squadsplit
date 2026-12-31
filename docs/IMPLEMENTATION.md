@@ -1,22 +1,22 @@
 # SquadSplit Implementation Checklist
 
-End-to-end implementation tracker across `backend/`, `shared/`, `web/`, and `mobile/`. Checked items (`[x]`) reflect work already built and verified in this repository.
+End-to-end implementation tracker across `apps/api/`, `packages/shared/`, `apps/web/`, and `apps/mobile/`. Checked items (`[x]`) reflect work already built and verified in this repository.
 
 ---
 
 ## Phase 0 — Repository Structure, Tooling & Documentation
 
-- [x] Organize unified repository into `backend/`, `web/`, `mobile/`, and `shared/`
-- [x] Merge `backend/` into the parent Git repository (single unified Git history)
-- [x] Configure root orchestration scripts in `package.json` (`setup`, `backend`, `web`, `mobile`, `lint`, `typecheck`, `test`, `build`)
-- [x] Configure `@shared/*` import aliases for both `web/` (`web/nuxt.config.ts`) and `mobile/` (`mobile/tsconfig.json` + `mobile/metro.config.js`)
-- [x] Clean up `mobile/` Expo web & starter template leftovers (`app.json`, `scripts/`, unused demo assets)
-- [x] Standardize `.gitignore` across all apps (`.env*`, `!.env.example`, `.nuxt/`, `.output/`, `mobile/ios/`, `mobile/android/`)
-- [x] Create project documentation (`README.md`, `AGENTS.md`, `CONTRIBUTING.md`, per-app READMEs, `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/TECHSTACK.md`, `docs/IMPLEMENTATION.md`)
+- [x] Organize unified npm workspaces monorepo into `apps/api/`, `apps/web/`, `apps/mobile/`, and `packages/shared/` (`tsconfig.base.json`, `.npmrc`)
+- [x] Merge API into the parent Git repository (single unified Git history)
+- [x] Configure root workspace scripts in `package.json` (`dev`, `dev:api`, `dev:web`, `dev:mobile`, `build:shared`, `build:api`, `build:web`, `build`, `lint`, `typecheck`, `test`, `db:*`)
+- [x] Consolidate shared Zod schemas, pure utils, and API client into `@squadsplit/shared` (`packages/shared/`) consumed by `apps/api/`, `apps/web/`, and `apps/mobile/`
+- [x] Clean up `apps/mobile/` Expo web & starter template leftovers (`app.json`, `scripts/`, unused demo assets)
+- [x] Standardize `.gitignore` across all workspaces (`.env*`, `!.env.example`, `.nuxt/`, `.output/`, `apps/mobile/ios/`, `apps/mobile/android/`)
+- [x] Create project documentation (`README.md`, `AGENTS.md`, `CONTRIBUTING.md`, per-package READMEs, `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/TECHSTACK.md`, `docs/IMPLEMENTATION.md`)
 
 ---
 
-## Phase 1 — Backend REST API (`backend/`)
+## Phase 1 — Backend REST API (`apps/api/`)
 
 - [x] Express 5 + TypeScript (ESM) MVC layout (`routes/`, `controllers/`, `models/`, `views/`, `schemas/`, `middleware/`, `utils/`)
 - [x] PostgreSQL + Drizzle ORM 12-table schema (`users`, `user_sessions`, `outings`, `outing_members`, `polls`, `poll_options`, `poll_votes`, `expenses`, `expense_payers`, `expense_splits`, `settlements`, `starred_friends`)
@@ -35,9 +35,9 @@ End-to-end implementation tracker across `backend/`, `shared/`, `web/`, and `mob
 
 ---
 
-## Phase 2 — Shared API Client & Domain Utilities (`shared/`)
+## Phase 2 — Shared Package (`packages/shared/` — `@squadsplit/shared`)
 
-- [x] Create framework-independent `shared/api.ts` with `previewInvite` and dual cookie / Bearer `token` support
+- [x] Create framework-independent `@squadsplit/shared` workspace package with Zod schemas (`src/schemas/`), pure utils (`src/utils/`), and `previewInvite` API helper (`src/api/`)
 - [ ] Extract shared request helper (`apiFetch`) with typed error class (`ApiError` carrying HTTP status & server message)
 - [ ] Define shared TypeScript DTOs matching `backend/src/views/*.view.ts`:
   - [ ] Auth & user types (`SessionUser`, `AuthResponse`)
@@ -61,7 +61,7 @@ End-to-end implementation tracker across `backend/`, `shared/`, `web/`, and `mob
 
 ---
 
-## Phase 3 — Web Application (`web/` — Nuxt 4 + Vue 3)
+## Phase 3 — Web Application (`apps/web/` — Nuxt 4 + Vue 3)
 
 - [x] Bootstrap Nuxt 4 (`web/app/app.vue`) with Pinia (`@pinia/nuxt`, `web/app/stores/invite.ts`), Tailwind CSS v4 (`@tailwindcss/vite`, `web/app/assets/css/main.css`), and initial invite preview screen calling `@shared/api`
 - [ ] Set up app structure (`web/app/pages/`, `components/`, `stores/`, `composables/`, `layouts/`, `middleware/`) and Tailwind `@theme` design tokens / responsive components
@@ -88,7 +88,7 @@ End-to-end implementation tracker across `backend/`, `shared/`, `web/`, and `mob
 
 ---
 
-## Phase 4 — Mobile Application (`mobile/` — Expo SDK 58 + React Native)
+## Phase 4 — Mobile Application (`apps/mobile/` — Expo SDK 58 + React Native)
 
 - [x] Bootstrap Expo SDK 58 + Expo Router (`mobile/src/app/`) with initial invite preview screen calling `@shared/api`
 - [ ] Establish mobile design tokens & reusable UI structure (`mobile/src/theme.ts`, `components/`, `screens/`, `hooks/`, `utils/`) using `@expo/ui` native controls where available

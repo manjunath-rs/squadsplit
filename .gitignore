@@ -25,13 +25,13 @@ web-build/
 .eslintcache
 *.tsbuildinfo
 
-# Nuxt 4 / Nitro / Vite (web/)
+# Nuxt 4 / Nitro / Vite (apps/web/)
 .nuxt/
 .output/
 .nitro/
 .data/
 
-# Expo / React Native / Metro (mobile/)
+# Expo / React Native / Metro (apps/mobile/)
 .expo/
 .expo-shared/
 expo-env.d.ts
@@ -41,8 +41,8 @@ expo-env.d.ts
 *.apk
 *.aab
 *.ipa
-mobile/ios/
-mobile/android/
+apps/mobile/ios/
+apps/mobile/android/
 
 # Testing & Coverage
 coverage/

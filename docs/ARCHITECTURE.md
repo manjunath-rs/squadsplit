@@ -1,46 +1,46 @@
 # SquadSplit Architecture
 
-SquadSplit is a multi-app TypeScript repository where a single **Express 5 + PostgreSQL** API serves both a **Nuxt 4** web application and an **Expo / React Native** mobile application through a lightweight **shared** API client.
+SquadSplit is an **npm workspaces** TypeScript monorepo where a single **Express 5 + PostgreSQL** API (`apps/api`) serves both a **Nuxt 4** web application (`apps/web`) and an **Expo / React Native** mobile application (`apps/mobile`), sharing Zod schemas, domain utilities, and API client helpers via `@squadsplit/shared` (`packages/shared`).
 
 ## High-Level Topology
 
 ```text
-┌─────────────────────────┐      ┌──────────────────────────┐
-│  web/ (Nuxt 4 + Vue 3)  │      │ mobile/ (Expo SDK 58 RN) │
-│  http://localhost:3000  │      │  iOS & Android Clients   │
-└────────────┬────────────┘      └─────────────┬────────────┘
-             │ import @shared/*                │ import @shared/*
-             └───────────────┬─────────────────┘
-                             ▼
-               ┌───────────────────────────┐
-               │  shared/ (TS API Client)  │
-               │  Cookie + Bearer support  │
-               └─────────────┬─────────────┘
-                             │ HTTP / JSON (/api/*)
-                             ▼
-               ┌───────────────────────────┐
-               │ backend/ (Express 5 MVC)  │
-               │  http://localhost:4000    │
-               └─────────────┬─────────────┘
-                             │ Drizzle ORM (pg)
-                             ▼
-               ┌───────────────────────────┐
-               │        PostgreSQL         │
-               └───────────────────────────┘
+┌─────────────────────────────┐      ┌──────────────────────────────┐
+│ apps/web/ (Nuxt 4 + Vue 3)  │      │ apps/mobile/ (Expo SDK 58)   │
+│   http://localhost:3000     │      │   iOS & Android Clients      │
+└──────────────┬──────────────┘      └──────────────┬───────────────┘
+               │ import @squadsplit/shared          │ import @squadsplit/shared
+               └─────────────────┬──────────────────┘
+                                 ▼
+               ┌────────────────────────────────────┐
+               │ packages/shared/ (@squadsplit/shared) │
+               │  Zod Schemas • Utils • API Client  │
+               └─────────────────┬──────────────────┘
+                                 │ HTTP / JSON (/api/*)
+                                 ▼
+               ┌────────────────────────────────────┐
+               │ apps/api/ (Express 5 MVC)          │
+               │   http://localhost:4000            │
+               └─────────────────┬──────────────────┘
+                                 │ Drizzle ORM (pg)
+                                 ▼
+               ┌────────────────────────────────────┐
+               │             PostgreSQL             │
+               └────────────────────────────────────┘
 ```
 
-## Repository Layout
+## Repository Layout (`npm workspaces`)
 
-| Directory | Stack | Ownership |
-| --- | --- | --- |
-| `backend/` | Express 5, TypeScript (ESM), Drizzle ORM, PostgreSQL, Zod, Vitest | Auth sessions, business rules, debt simplification, DB migrations, REST API |
-| `web/` | Nuxt 4, Vue 3, Pinia, Tailwind CSS v4, Vite, Nitro | Browser UI; authenticates with `HttpOnly` session cookies |
-| `mobile/` | Expo SDK 58, Expo Router, React Native | iOS & Android UI; authenticates with `Authorization: Bearer <token>` |
-| `shared/` | Pure TypeScript (`fetch`) | Framework-independent API client functions and DTO types (`@shared/*`) |
+| Directory | Package | Stack | Ownership |
+| --- | --- | --- | --- |
+| `apps/api/` | `@squadsplit/api` | Express 5, TypeScript (ESM), Drizzle ORM, PostgreSQL, Vitest | Auth sessions, business rules, debt simplification, DB migrations, REST API |
+| `apps/web/` | `@squadsplit/web` | Nuxt 4, Vue 3, Pinia, Tailwind CSS v4, Vite, Nitro | Browser UI; authenticates with `HttpOnly` session cookies |
+| `apps/mobile/` | `@squadsplit/mobile` | Expo SDK 58, Expo Router, React Native | iOS & Android UI; authenticates with `Authorization: Bearer <token>` |
+| `packages/shared/` | `@squadsplit/shared` | Pure TypeScript, Zod (`fetch`) | Shared Zod validation schemas, pure domain helpers, and typed API client |
 
-Each of `backend/`, `web/`, and `mobile/` maintains its own `package.json` and `package-lock.json` so Node/Express, Vue/Vite, and React Native/Metro dependencies never suffer hoisting conflicts. Root `package.json` orchestrates common workflows via `npm --prefix`.
+Root `package.json` defines `"workspaces": ["packages/*", "apps/*"]` with a single root `package-lock.json` and shared `tsconfig.base.json`.
 
-## Backend MVC Architecture (`backend/src/`)
+## Backend MVC Architecture (`apps/api/src/`)
 
 - `config/env.ts` — Environment loading, `DATABASE_URL` normalization, CORS origin list, cookie & OAuth settings.
 - `db/schema.ts` & `db/index.ts` — Drizzle ORM PostgreSQL schema and connection pool.
@@ -64,9 +64,9 @@ SquadSplit uses **dual-transport database-backed opaque sessions** (`user_sessio
 
 - All monetary amounts (`estimatedBudget`, `totalAmount`, `amountPaid`, `amountOwed`, `amount`) are stored as **integers in the smallest currency unit** (e.g., paise for INR, cents for USD) to prevent floating-point drift.
 - Supported split types: `equal`, `exact`, `percentage`, `shares`.
-- `backend/src/utils/splitEngine.ts` computes deterministic remainders and simplifies multi-person debts using a Min-Cash-Flow algorithm.
+- `apps/api/src/utils/splitEngine.ts` computes deterministic remainders and simplifies multi-person debts using a Min-Cash-Flow algorithm.
 
-## Database Schema Overview (`backend/src/db/schema.ts`)
+## Database Schema Overview (`apps/api/src/db/schema.ts`)
 
 12 PostgreSQL tables managed with Drizzle ORM:
 
@@ -87,5 +87,5 @@ SquadSplit uses **dual-transport database-backed opaque sessions** (`user_sessio
 
 ## Deployment Considerations
 
-- **Backend:** Build with `npm --prefix backend run build` and run `node dist/index.js` (PM2 cluster/fork config provided in `backend/ecosystem.config.cjs`). Ensure `FRONTEND_URL` includes all allowed browser origins (comma-separated).
-- **Web & Mobile:** Because both import `@shared/*` from `../shared`, build pipelines (Docker, CI, EAS Build) should run from the repository root context so `shared/` is present alongside `web/` and `mobile/`.
+- **API (`apps/api`):** Build with `npm run build:api` and run `npm run start:api` (`node dist/index.js`; PM2 cluster/fork config provided in `apps/api/ecosystem.config.cjs`). Ensure `FRONTEND_URL` includes all allowed browser origins (comma-separated).
+- **Web & Mobile (`apps/web`, `apps/mobile`):** Because all apps consume `@squadsplit/shared` via npm workspaces, build pipelines (Docker, CI, EAS Build) should run from the repository root context and build `@squadsplit/shared` first (`npm run build:shared`).

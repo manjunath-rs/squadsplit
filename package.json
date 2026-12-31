@@ -1,17 +1,35 @@
 {
-  "name": "squad-split-project",
+  "name": "squad-split",
   "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
   },
   "scripts": {
-    "setup": "npm ci --prefix backend && npm ci --prefix web && npm ci --prefix mobile",
-    "backend": "npm --prefix backend run dev",
-    "web": "npm --prefix web run dev",
-    "mobile": "npm --prefix mobile start",
-    "lint": "npm --prefix mobile run lint && ./mobile/node_modules/.bin/eslint --config mobile/eslint.config.js shared",
-    "typecheck": "npm --prefix backend run typecheck && npm --prefix mobile run typecheck && npm --prefix web run typecheck",
-    "test": "npm --prefix backend test",
-    "build": "npm --prefix backend run build && npm --prefix web run build"
+    "dev": "npm run build:shared && concurrently -n shared,api,web -c yellow,cyan,green \"npm run dev:shared\" \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:shared": "npm run dev -w packages/shared",
+    "dev:api": "npm run dev -w apps/api",
+    "dev:web": "npm run dev -w apps/web",
+    "dev:mobile": "npm run start -w apps/mobile",
+    "build:shared": "npm run build -w packages/shared",
+    "build:api": "npm run build -w packages/shared && npm run build -w apps/api",
+    "build:web": "npm run build -w packages/shared && npm run build -w apps/web",
+    "build": "npm run build -w packages/shared && npm run build -w apps/api && npm run build -w apps/web",
+    "start:api": "npm run start -w apps/api",
+    "start:web": "npm run start -w apps/web",
+    "lint": "npm run lint -w apps/mobile && npx eslint --config apps/mobile/eslint.config.js packages/shared/src",
+    "typecheck": "npm run build -w packages/shared && npm run typecheck -w packages/shared && npm run typecheck -w apps/api && npm run typecheck -w apps/web && npm run typecheck -w apps/mobile",
+    "test": "npm run build -w packages/shared && npm run test -w packages/shared && npm run test -w apps/api",
+    "db:push": "npm run db:push -w apps/api",
+    "db:generate": "npm run db:generate -w apps/api",
+    "db:seed": "npm run db:seed -w apps/api",
+    "db:studio": "npm run db:studio -w apps/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
   }
 }

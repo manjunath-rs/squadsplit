@@ -1,20 +1,20 @@
 # SquadSplit Tech Stack
 
-This document lists the languages, frameworks, libraries, and tooling used across **SquadSplit** (`backend/`, `web/`, `mobile/`, and `shared/`).
+This document lists the languages, frameworks, libraries, and tooling used across **SquadSplit** (`apps/api/`, `apps/web/`, `apps/mobile/`, and `packages/shared/`).
 
 ## Runtime & Tooling
 
 | Layer | Technology | Version / Notes |
 | --- | --- | --- |
 | Runtime | Node.js | `>=20.0.0` (Node 24 recommended) |
-| Language | TypeScript | Strict mode across all apps (`5.7` in backend, `6.0` in web & mobile) |
-| Package Manager | npm | Independent `package-lock.json` per app, orchestrated from root `package.json` via `npm --prefix` |
-| Linting | ESLint 9 (Flat Config) | `eslint-config-expo` covering `mobile/src/` and `shared/` |
-| Version Control | Git | Single unified repository tracking `backend/`, `web/`, `mobile/`, and `shared/` |
+| Language | TypeScript | Strict mode across all workspaces (`tsconfig.base.json`; `5.7` in shared/api/web, `6.0` in mobile) |
+| Package Manager | npm workspaces | Single root `package-lock.json` managing `packages/*` and `apps/*` |
+| Linting | ESLint 9 (Flat Config) | `eslint-config-expo` covering `apps/mobile/src/` and `packages/shared/src/` |
+| Version Control | Git | Single unified monorepo tracking `apps/api/`, `apps/web/`, `apps/mobile/`, and `packages/shared/` |
 
 ---
 
-## Backend API (`backend/`)
+## Backend API (`apps/api/`)
 
 Standalone REST API using an MVC architecture (`models/`, `controllers/`, `views/`, `routes/`) and ES Modules (`"type": "module"`).
 
@@ -34,7 +34,7 @@ Standalone REST API using an MVC architecture (`models/`, `controllers/`, `views
 
 ---
 
-## Web Application (`web/`)
+## Web Application (`apps/web/`)
 
 Browser client using Nuxt 4's `app/` directory convention, **Tailwind CSS v4** for styling, and **Pinia** for state management.
 
@@ -45,7 +45,7 @@ Browser client using Nuxt 4's `app/` directory convention, **Tailwind CSS v4** f
 | State Management | `pinia`, `@pinia/nuxt` | `^4.1.1`, `^1.0.4` | Modular SSR-friendly stores auto-imported from `web/app/stores/` |
 | Styling | `tailwindcss`, `@tailwindcss/vite` | `^4.3.5` | Utility-first CSS v4 compiled via the official Vite plugin |
 | Type Checking | `typescript`, `vue-tsc` | `^6.0.3`, `^3.0.0` | Static type checks via `nuxt typecheck` |
-| Shared Alias | `@shared/*` | `nuxt.config.ts` | Maps to root `../shared` (separate from Nuxt's `#shared`) |
+| Shared Package | `@squadsplit/shared` | npm workspace | Resolves directly to `packages/shared` (schemas, utils, API client) |
 | Auth Transport | Browser Cookies | `credentials: 'include'` | Uses `HttpOnly`, `SameSite=Lax` session cookie issued by Express |
 
 ### Tailwind CSS v4 Setup (`web/`)
@@ -62,7 +62,7 @@ Browser client using Nuxt 4's `app/` directory convention, **Tailwind CSS v4** f
 
 ---
 
-## Mobile Application (`mobile/`)
+## Mobile Application (`apps/mobile/`)
 
 Cross-platform iOS and Android app built on Expo SDK 58 with Continuous Native Generation (CNG — no committed `ios/` or `android/` folders).
 
@@ -76,17 +76,17 @@ Cross-platform iOS and Android app built on Expo SDK 58 with Continuous Native G
 | Gestures & Motion | `react-native-reanimated`, `react-native-gesture-handler`, `react-native-worklets` | `4.7.1`, `~3.3.0`, `0.13.0` | UI-thread animations and native gestures |
 | Layout & Screens | `react-native-screens`, `react-native-safe-area-context` | `~4.30.1`, `~5.11.1` | Native navigation containers and safe-area insets |
 | System & Linking | `expo-linking`, `expo-constants`, `expo-device`, `expo-splash-screen`, `expo-status-bar`, `expo-system-ui`, `expo-web-browser` | `~58.x` | Deep links (`squadsplit://`), device metadata, splash/status bar, OAuth browser |
-| Bundler | Metro | `metro.config.js` | Watches `../shared` with `nodeModulesPaths` pinned to `mobile/node_modules` |
+| Bundler | Metro | `metro.config.js` | Expo SDK 58 automatic monorepo configuration (`expo/metro-config`) |
 | Linting & Types | `eslint`, `eslint-config-expo`, `typescript` | `^9.0.0`, `~58.0.4`, `~6.0.3` | Static analysis and strict type-checking |
 | Cloud Builds / OTA | EAS (`eas-cli`) | `npx eas-cli@latest` | Cloud iOS/Android builds, store submission, and OTA updates |
 | Auth Transport | Bearer Token | `Authorization: Bearer` | Opaque DB-backed session token sent via `@shared/api` |
 
 ---
 
-## Shared Client (`shared/`)
+## Shared Package (`packages/shared/` — `@squadsplit/shared`)
 
 | Category | Technology | Notes |
 | --- | --- | --- |
-| Language & API | TypeScript + Web `fetch` / `AbortController` | Zero npm dependencies and zero framework-specific imports |
-| Alias | `@shared/*` | Resolved cleanly by both `web/nuxt.config.ts` and `mobile/tsconfig.json` + Metro |
-| Responsibility | Typed API client & DTOs | Single source of truth for client requests and response shapes (`shared/api.ts`) |
+| Language & Validation | TypeScript + `zod` + Web `fetch` | Zero framework-specific imports; compiles to ESM `dist/` with `.d.ts` declarations |
+| Package Exports | `@squadsplit/shared`, `./api`, `./schemas`, `./utils` | Consumed via npm workspaces across `apps/api`, `apps/web`, and `apps/mobile` |
+| Responsibility | Shared Zod schemas, pure utilities, and typed API client | Single source of truth for validation, expiration/filtering logic, and client requests |
