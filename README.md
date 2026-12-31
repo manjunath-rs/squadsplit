@@ -43,6 +43,23 @@ npm run build      # Production builds for shared, api, and web
 
 Run Expo CLI commands inside `apps/mobile/`.
 
+## CI/CD & Auto-Deployment
+
+GitHub Actions workflows in `.github/workflows/` automate validation, release PRs, and production DB schema sync:
+
+| Workflow | Trigger | Purpose |
+| --- | --- | --- |
+| `.github/workflows/ci.yml` | Push / PR to `dev` or `main` | Runs PostgreSQL 16 schema push, lint, typecheck, tests, and production builds |
+| `.github/workflows/promote-dev-to-main.yml` | Push to `dev` | Validates `dev` and auto-creates/updates the `🚀 Release: Promote dev to main` PR |
+| `.github/workflows/db-migrate.yml` | DB changes on `main` (or manual) | Runs `npm run db:push:ci` against the `production` environment's `DATABASE_URL` |
+
+For **Hostinger Business Web Hosting** (GitHub OAuth auto-deploy on `main`):
+
+| App | Build Command | Start Command |
+| --- | --- | --- |
+| **API** (`apps/api`) | `npm run build:api` | `npm run start:api` |
+| **Web** (`apps/web`) | `npm run build:web` | `npm run start:web` |
+
 ## Documentation
 
 | Document | Contents |

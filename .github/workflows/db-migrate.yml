@@ -1,0 +1,59 @@
+name: Production Database Schema Sync (main)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'apps/api/src/db/**'
+      - 'apps/api/drizzle/**'
+      - 'apps/api/drizzle.config.ts'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+concurrency:
+  group: production-db-migrate
+  cancel-in-progress: false
+
+jobs:
+  migrate-production:
+    name: Sync Drizzle Schema to Production DB
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Check Production DATABASE_URL secret
+        id: check_secret
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::notice::DATABASE_URL secret is not configured in GitHub Environment 'production'. Skipping automatic DB schema sync."
+            echo "has_db_url=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_db_url=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install dependencies
+        if: steps.check_secret.outputs.has_db_url == 'true'
+        run: npm ci
+
+      - name: Build shared package
+        if: steps.check_secret.outputs.has_db_url == 'true'
+        run: npm run build:shared
+
+      - name: Push Drizzle schema to production
+        if: steps.check_secret.outputs.has_db_url == 'true'
+        env:
+          NODE_ENV: production
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: npm run db:push:ci
