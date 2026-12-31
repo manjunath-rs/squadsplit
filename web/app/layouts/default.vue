@@ -13,7 +13,7 @@ const route = useRoute()
     </main>
 
     <!-- Compact App Footer (Desktop) -->
-    <footer class="hidden md:block border-t border-border bg-card py-4 mt-12">
+    <footer class="hidden md:block border-t border-border/70 bg-transparent py-4 mt-12">
       <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center justify-between text-xs text-muted-foreground">
         <div class="flex items-center gap-2">
           <AppLogo size="sm" />

@@ -39,10 +39,22 @@ async function handleJoinFromModal() {
   await router.push(`/join/${encodeURIComponent(code)}`)
 }
 
+const isScrolled = ref(false)
+
+function handleScroll() {
+  isScrolled.value = window.scrollY > 8
+}
+
 onMounted(() => {
+  handleScroll()
+  window.addEventListener('scroll', handleScroll, { passive: true })
   if (authStore.loggedIn) {
     authStore.syncAccount()
   }
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', handleScroll)
 })
 
 const isDark = computed({
@@ -219,8 +231,18 @@ async function handleLogout() {
 </script>
 
 <template>
-  <header class="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-sm">
-    <div class="h-[3px] w-full bg-gradient-to-r from-ink from-5% via-teal-500/85 via-50% to-ink to-95% dark:from-background dark:via-teal-400/80 dark:to-background" />
+  <header
+    class="sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-200"
+    :class="
+      isScrolled
+        ? 'border-border bg-card/95 backdrop-blur-sm shadow-xs'
+        : 'border-transparent bg-transparent'
+    "
+  >
+    <div
+      class="h-[3px] w-full bg-gradient-to-r from-ink from-5% via-teal-500/85 via-50% to-ink to-95% dark:from-background dark:via-teal-400/80 dark:to-background transition-opacity duration-200"
+      :class="isScrolled ? 'opacity-100' : 'opacity-0'"
+    />
     <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex h-14 items-center justify-between gap-4">
       <!-- Left: Brand Logo Only -->
       <NuxtLink to="/" class="flex items-center group shrink-0">
@@ -392,6 +414,16 @@ async function handleLogout() {
           </Button>
         </template>
       </div>
+    </div>
+
+    <!-- Center-highlighted header bottom gradient (visible at top, disappears on scroll) -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-x-0 top-full -mt-px transition-opacity duration-200"
+      :class="isScrolled ? 'opacity-0' : 'opacity-100'"
+    >
+      <div class="h-[1.5px] w-full bg-gradient-to-r from-transparent from-5% via-primary/60 via-50% to-transparent to-95% dark:via-teal-400/65" />
+      <div class="mx-auto h-4 w-3/5 max-w-2xl bg-gradient-to-b from-primary/12 to-transparent blur-md dark:from-teal-400/14" />
     </div>
 
     <!-- Save / Link Account & Auth Dialog -->
