@@ -294,6 +294,8 @@ const categories = [
     label: 'Dinner & Cafe',
     subtitle: 'Restaurants, bars & coffee runs',
     icon: 'utensils',
+    iconActiveClass: 'bg-amber-500 text-white',
+    iconSoftClass: 'bg-amber-500/12 text-amber-600 dark:text-amber-400',
     placeLabel: 'Restaurant / Cafe Name',
     placePlaceholder: 'e.g. Truffles, Toit, Third Wave Coffee',
     addNewPlaceLabel: 'Add new restaurant',
@@ -304,6 +306,8 @@ const categories = [
     label: 'Trip & Vacation',
     subtitle: 'Road trips, stays & getaways',
     icon: 'compass',
+    iconActiveClass: 'bg-sky-500 text-white',
+    iconSoftClass: 'bg-sky-500/12 text-sky-600 dark:text-sky-400',
     placeLabel: 'Destination / Place Name',
     placePlaceholder: 'e.g. Goa, Coorg, Pondicherry, Manali',
     addNewPlaceLabel: 'Add new destination',
@@ -961,7 +965,10 @@ async function handleSubmit(skipNoFriendsPrompt = false) {
               <Select v-model="form.category">
                 <SelectTrigger class="h-auto py-2.5 px-3" aria-label="Select outing type">
                   <div class="flex items-center gap-3 min-w-0 text-left">
-                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-2xs">
+                    <div
+                      class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg shadow-2xs"
+                      :class="activeCategoryMeta.iconActiveClass"
+                    >
                       <LucideIcon :name="activeCategoryMeta.icon" class="w-4 h-4" />
                     </div>
                     <div class="min-w-0">
@@ -985,8 +992,8 @@ async function handleSubmit(skipNoFriendsPrompt = false) {
                         class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
                         :class="
                           form.category === cat.value
-                            ? 'bg-primary text-primary-foreground'
-                            : 'bg-secondary text-muted-foreground'
+                            ? cat.iconActiveClass
+                            : cat.iconSoftClass
                         "
                       >
                         <LucideIcon :name="cat.icon" class="w-4 h-4" />
@@ -1570,7 +1577,10 @@ async function handleSubmit(skipNoFriendsPrompt = false) {
             <!-- Outing Title & Inline Custom Title Editor -->
             <div class="space-y-2.5">
               <div class="flex items-start gap-3">
-                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-2xs">
+                <div
+                  class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl shadow-2xs"
+                  :class="activeCategoryMeta.iconActiveClass"
+                >
                   <LucideIcon :name="activeCategoryMeta.icon" class="w-5 h-5" />
                 </div>
                 <div class="min-w-0 flex-1">

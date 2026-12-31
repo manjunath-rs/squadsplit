@@ -2,15 +2,15 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* SquadSplit Light Theme (Sage Surface & Pine/Emerald Brand) */
+/* SquadSplit Light Theme (Crisp Neutral Surface & Deep Pine-Teal Brand) */
 :root {
   color-scheme: light;
   --radius: 0.625rem;
-  --surface: #f1f7f4;
-  --ink: #123a31;
-  --brand: #087455;
-  --brand-strong: #08654e;
-  --border-muted-hex: #91aca3;
+  --surface: #f7f9f8;
+  --ink: #112824;
+  --brand: #0a6e5b;
+  --brand-strong: #075748;
+  --border-muted-hex: #c4d1cd;
 
   --background: var(--surface);
   --foreground: var(--ink);
@@ -21,25 +21,26 @@
   --primary: var(--brand);
   --primary-strong: var(--brand-strong);
   --primary-foreground: #ffffff;
-  --secondary: #e3eee9;
+  --secondary: #eef3f1;
   --secondary-foreground: var(--ink);
-  --muted: #e3eee9;
-  --muted-foreground: #46665d;
-  --accent: #dceae4;
+  --muted: #eef3f1;
+  --muted-foreground: #526460;
+  --accent: #e5eeeb;
   --accent-foreground: var(--ink);
   --destructive: #e11d48;
   --destructive-foreground: #ffffff;
-  --border: color-mix(in srgb, var(--border-muted-hex) 50%, #ffffff);
+  --border: #dfe7e4;
   --input: var(--border-muted-hex);
   --ring: var(--brand);
 
-  --success: var(--brand);
+  /* Distinct positive-money / settled semantic green */
+  --success: #15803d;
   --warning: #d97706;
-  --dimmed-foreground: #66837a;
+  --dimmed-foreground: #6b7d78;
   --inverted-foreground: #ffffff;
 }
 
-/* SquadSplit Dark Theme (Layered Neutral Gray Shades) */
+/* SquadSplit Dark Theme (Layered Neutral Charcoal & High-Contrast Pine-Teal Brand) */
 .dark {
   color-scheme: dark;
   --radius: 0.625rem;
@@ -51,9 +52,9 @@
   --card-foreground: #f3f4f6;
   --popover: #252930;
   --popover-foreground: #f3f4f6;
-  --primary: #10b981;
-  --primary-strong: #059669;
-  --primary-foreground: #ffffff;
+  --primary: #14b8a6;
+  --primary-strong: #2dd4bf;
+  --primary-foreground: #042f2e;
   --secondary: #2f343d;
   --secondary-foreground: #f3f4f6;
   --muted: #2a2f37;
@@ -64,9 +65,10 @@
   --destructive-foreground: #ffffff;
   --border: #3a404a;
   --input: #474f5c;
-  --ring: #34d399;
+  --ring: #2dd4bf;
 
-  --success: #10b981;
+  /* Distinct positive-money / settled semantic green */
+  --success: #22c55e;
   --warning: #f59e0b;
   --dimmed-foreground: #6b7280;
   --inverted-foreground: #1c1f24;
@@ -82,11 +84,11 @@
   --radius-xl: calc(var(--radius) + 4px);
 
   /* Brand Palette Tokens */
-  --color-surface: #f1f7f4;
-  --color-ink: #123a31;
-  --color-brand: #087455;
-  --color-brand-strong: #08654e;
-  --color-border-muted: #91aca3;
+  --color-surface: #f7f9f8;
+  --color-ink: #112824;
+  --color-brand: #0a6e5b;
+  --color-brand-strong: #075748;
+  --color-border-muted: #c4d1cd;
 
   /* Standard Shadcn Color Tokens */
   --color-background: var(--background);
@@ -156,55 +158,55 @@
   }
 }
 
-/* Pine & emerald diagonal split page & panel textures */
+/* Subtle pine-teal diagonal split page & panel textures */
 .bg-logo-texture {
   background-color: var(--background);
   background-image:
-    radial-gradient(circle at 12% 0%, rgba(8, 116, 85, 0.1) 0%, transparent 42%),
-    radial-gradient(circle at 92% 18%, rgba(18, 58, 49, 0.07) 0%, transparent 38%),
+    radial-gradient(circle at 12% 0%, rgba(10, 110, 91, 0.055) 0%, transparent 40%),
+    radial-gradient(circle at 92% 18%, rgba(17, 40, 36, 0.035) 0%, transparent 36%),
     repeating-linear-gradient(
       -45deg,
-      rgba(18, 58, 49, 0.035) 0px,
-      rgba(18, 58, 49, 0.035) 1px,
+      rgba(17, 40, 36, 0.018) 0px,
+      rgba(17, 40, 36, 0.018) 1px,
       transparent 1px,
-      transparent 14px
+      transparent 16px
     );
 }
 
 .dark .bg-logo-texture {
   background-image:
-    radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.11) 0%, transparent 40%),
-    radial-gradient(circle at 92% 18%, rgba(8, 116, 85, 0.09) 0%, transparent 36%),
+    radial-gradient(circle at 12% 0%, rgba(20, 184, 166, 0.09) 0%, transparent 40%),
+    radial-gradient(circle at 92% 18%, rgba(10, 110, 91, 0.07) 0%, transparent 36%),
     repeating-linear-gradient(
       -45deg,
-      rgba(52, 211, 153, 0.04) 0px,
-      rgba(52, 211, 153, 0.04) 1px,
+      rgba(45, 212, 191, 0.03) 0px,
+      rgba(45, 212, 191, 0.03) 1px,
       transparent 1px,
-      transparent 14px
+      transparent 16px
     );
 }
 
 .bg-logo-panel-texture {
   background-image:
-    linear-gradient(135deg, rgba(18, 58, 49, 0.08) 0%, rgba(8, 116, 85, 0.06) 55%, rgba(52, 211, 153, 0.06) 100%),
+    linear-gradient(135deg, rgba(17, 40, 36, 0.05) 0%, rgba(10, 110, 91, 0.05) 55%, rgba(20, 184, 166, 0.04) 100%),
     repeating-linear-gradient(
       -45deg,
-      rgba(18, 58, 49, 0.045) 0px,
-      rgba(18, 58, 49, 0.045) 1px,
+      rgba(17, 40, 36, 0.03) 0px,
+      rgba(17, 40, 36, 0.03) 1px,
       transparent 1px,
-      transparent 10px
+      transparent 12px
     );
 }
 
 .dark .bg-logo-panel-texture {
   background-image:
-    linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(8, 116, 85, 0.09) 55%, rgba(18, 58, 49, 0.1) 100%),
+    linear-gradient(135deg, rgba(20, 184, 166, 0.12) 0%, rgba(10, 110, 91, 0.08) 55%, rgba(17, 40, 36, 0.1) 100%),
     repeating-linear-gradient(
       -45deg,
-      rgba(52, 211, 153, 0.06) 0px,
-      rgba(52, 211, 153, 0.06) 1px,
+      rgba(45, 212, 191, 0.05) 0px,
+      rgba(45, 212, 191, 0.05) 1px,
       transparent 1px,
-      transparent 10px
+      transparent 12px
     );
 }
 

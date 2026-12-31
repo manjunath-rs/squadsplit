@@ -319,6 +319,13 @@ const categoryIconMap: Record<string, string> = {
   outing: 'map-pin',
 }
 
+const categoryIconAccentMap: Record<string, string> = {
+  restaurant: 'bg-amber-500/12 text-amber-600 dark:text-amber-400 group-hover:bg-amber-500 group-hover:text-white',
+  trip: 'bg-sky-500/12 text-sky-600 dark:text-sky-400 group-hover:bg-sky-500 group-hover:text-white',
+  party: 'bg-violet-500/12 text-violet-600 dark:text-violet-400 group-hover:bg-violet-500 group-hover:text-white',
+  outing: 'bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground',
+}
+
 const categoryLabelMap: Record<string, string> = {
   restaurant: 'Dinner & Cafe',
   trip: 'Trip & Vacation',
@@ -327,9 +334,9 @@ const categoryLabelMap: Record<string, string> = {
 }
 
 const categoryFilterOptions = [
-  { value: 'all', label: 'All Types', icon: 'layers' },
-  { value: 'restaurant', label: 'Dinner & Cafe', icon: 'utensils' },
-  { value: 'trip', label: 'Trip & Vacation', icon: 'compass' },
+  { value: 'all', label: 'All Types', icon: 'layers', iconClass: 'text-primary' },
+  { value: 'restaurant', label: 'Dinner & Cafe', icon: 'utensils', iconClass: 'text-amber-600 dark:text-amber-400' },
+  { value: 'trip', label: 'Trip & Vacation', icon: 'compass', iconClass: 'text-sky-600 dark:text-sky-400' },
 ] as const
 
 const activeCategoryFilterOption = computed(
@@ -500,19 +507,19 @@ const activeOutingsCount = computed(() => {
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <!-- Card 1: Dinner & Cafe -->
               <Card
-                class="p-5 hover:border-primary hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between gap-4"
+                class="p-5 hover:border-amber-500/60 hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between gap-4"
                 @click="handleQuickGuestStart('restaurant')"
               >
                 <div class="space-y-3">
                   <div class="flex items-center justify-between">
-                    <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                    <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/12 text-amber-600 dark:text-amber-400 group-hover:bg-amber-500 group-hover:text-white transition-colors">
                       <LucideIcon name="utensils" class="w-5 h-5" />
                     </div>
                     <Badge variant="secondary" class="text-[11px]">Single Date &amp; Time</Badge>
                   </div>
 
                   <div>
-                    <h3 class="text-base font-bold text-foreground group-hover:text-primary transition-colors">
+                    <h3 class="text-base font-bold text-foreground group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors">
                       Dinner &amp; Cafe Outing
                     </h3>
                     <p class="text-xs text-muted-foreground mt-1 leading-relaxed">
@@ -526,7 +533,7 @@ const activeOutingsCount = computed(() => {
                       v-for="spot in ['Truffles', 'Toit', 'Third Wave']"
                       :key="spot"
                       type="button"
-                      class="rounded-full border border-border bg-secondary/70 hover:border-primary hover:text-primary px-2.5 py-0.5 text-[11px] font-medium text-foreground transition-colors cursor-pointer"
+                      class="rounded-full border border-border bg-secondary/70 hover:border-amber-500/60 hover:text-amber-700 dark:hover:text-amber-400 px-2.5 py-0.5 text-[11px] font-medium text-foreground transition-colors cursor-pointer"
                       @click="handleQuickGuestStart('restaurant', spot)"
                     >
                       + {{ spot }}
@@ -534,7 +541,7 @@ const activeOutingsCount = computed(() => {
                   </div>
                 </div>
 
-                <div class="pt-3 border-t border-border flex items-center justify-between text-xs font-bold text-primary">
+                <div class="pt-3 border-t border-border flex items-center justify-between text-xs font-bold text-amber-700 dark:text-amber-400">
                   <span>Plan Dinner / Cafe</span>
                   <LucideIcon name="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </div>
@@ -542,19 +549,19 @@ const activeOutingsCount = computed(() => {
 
               <!-- Card 2: Trip & Vacation -->
               <Card
-                class="p-5 hover:border-primary hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between gap-4"
+                class="p-5 hover:border-sky-500/60 hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between gap-4"
                 @click="handleQuickGuestStart('trip')"
               >
                 <div class="space-y-3">
                   <div class="flex items-center justify-between">
-                    <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                    <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-500/12 text-sky-600 dark:text-sky-400 group-hover:bg-sky-500 group-hover:text-white transition-colors">
                       <LucideIcon name="compass" class="w-5 h-5" />
                     </div>
                     <Badge variant="secondary" class="text-[11px]">From &amp; To Dates</Badge>
                   </div>
 
                   <div>
-                    <h3 class="text-base font-bold text-foreground group-hover:text-primary transition-colors">
+                    <h3 class="text-base font-bold text-foreground group-hover:text-sky-700 dark:group-hover:text-sky-400 transition-colors">
                       Trip &amp; Vacation Plan
                     </h3>
                     <p class="text-xs text-muted-foreground mt-1 leading-relaxed">
@@ -568,7 +575,7 @@ const activeOutingsCount = computed(() => {
                       v-for="dest in ['Goa', 'Coorg', 'Pondicherry']"
                       :key="dest"
                       type="button"
-                      class="rounded-full border border-border bg-secondary/70 hover:border-primary hover:text-primary px-2.5 py-0.5 text-[11px] font-medium text-foreground transition-colors cursor-pointer"
+                      class="rounded-full border border-border bg-secondary/70 hover:border-sky-500/60 hover:text-sky-700 dark:hover:text-sky-400 px-2.5 py-0.5 text-[11px] font-medium text-foreground transition-colors cursor-pointer"
                       @click="handleQuickGuestStart('trip', dest)"
                     >
                       + {{ dest }}
@@ -576,7 +583,7 @@ const activeOutingsCount = computed(() => {
                   </div>
                 </div>
 
-                <div class="pt-3 border-t border-border flex items-center justify-between text-xs font-bold text-primary">
+                <div class="pt-3 border-t border-border flex items-center justify-between text-xs font-bold text-sky-700 dark:text-sky-400">
                   <span>Plan Road Trip / Stay</span>
                   <LucideIcon name="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </div>
@@ -1112,7 +1119,7 @@ const activeOutingsCount = computed(() => {
                   <Select v-model="selectedCategoryFilter">
                     <SelectTrigger class="h-9 rounded-lg px-2.5 text-xs font-medium" aria-label="Filter outings by type">
                       <div class="flex items-center gap-2 min-w-0">
-                        <LucideIcon :name="activeCategoryFilterOption.icon" class="w-3.5 h-3.5 text-primary shrink-0" />
+                        <LucideIcon :name="activeCategoryFilterOption.icon" class="w-3.5 h-3.5 shrink-0" :class="activeCategoryFilterOption.iconClass" />
                         <span class="truncate font-semibold text-foreground">{{ activeCategoryFilterOption.label }}</span>
                       </div>
                     </SelectTrigger>
@@ -1123,7 +1130,7 @@ const activeOutingsCount = computed(() => {
                         :value="opt.value"
                       >
                         <div class="flex items-center gap-2 text-xs font-medium">
-                          <LucideIcon :name="opt.icon" class="w-3.5 h-3.5 text-primary shrink-0" />
+                          <LucideIcon :name="opt.icon" class="w-3.5 h-3.5 shrink-0" :class="opt.iconClass" />
                           <span>{{ opt.label }}</span>
                         </div>
                       </SelectItem>
@@ -1197,7 +1204,7 @@ const activeOutingsCount = computed(() => {
                         :class="
                           isOutingDateExpired(item)
                             ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 group-hover:bg-amber-500 group-hover:text-white'
-                            : 'bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground'
+                            : (categoryIconAccentMap[item.category] || categoryIconAccentMap.outing)
                         "
                       >
                         <LucideIcon :name="categoryIconMap[item.category] || 'map-pin'" class="w-4 h-4" />

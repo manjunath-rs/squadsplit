@@ -20,7 +20,7 @@ export const buttonVariants = cva(
         subtle:
           'bg-muted text-foreground border border-border hover:bg-accent',
         success:
-          'bg-emerald-600 text-white shadow-xs hover:bg-emerald-500',
+          'bg-emerald-700 text-white shadow-xs hover:bg-emerald-800 dark:bg-emerald-500 dark:text-emerald-950 dark:hover:bg-emerald-400',
         ghost:
           'hover:bg-accent hover:text-accent-foreground',
         link:
